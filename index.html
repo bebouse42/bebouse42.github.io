@@ -261,6 +261,7 @@
     </form>
   </dialog>
   <script>
+    const CLE_MODE_ADMIN = "modeAdminActif";
     const boutonAdmin = document.querySelector("#admin-toggle");
     const dialogueAdmin = document.querySelector("#admin-dialog");
     const formulaireAdmin = document.querySelector("#admin-form");
@@ -268,8 +269,14 @@
     const erreurMotDePasse = document.querySelector("#admin-error");
     const empreinteMotDePasse = "e037796fe58257f528d57cffe4f2237d7325d6fd59c73fdd07edadf167bdfc4c";
 
+    if (sessionStorage.getItem(CLE_MODE_ADMIN) === "true") {
+      boutonAdmin.textContent = "Mode admin activé";
+      boutonAdmin.setAttribute("aria-pressed", "true");
+    }
+
     boutonAdmin.addEventListener("click", () => {
       if (boutonAdmin.getAttribute("aria-pressed") === "true") {
+        sessionStorage.removeItem(CLE_MODE_ADMIN);
         boutonAdmin.textContent = "Passer en mode admin";
         boutonAdmin.setAttribute("aria-pressed", "false");
         return;
@@ -298,13 +305,14 @@
           return;
         }
 
+        sessionStorage.setItem(CLE_MODE_ADMIN, "true");
         champMotDePasse.value = "";
         dialogueAdmin.close();
         boutonAdmin.textContent = "Mode admin activé";
         boutonAdmin.setAttribute("aria-pressed", "true");
       } catch (erreur) {
         console.error("Échec de la vérification du mot de passe :", erreur);
-        erreurMotDePasse.textContent = "Impossible de vérifier le mot de passe dans ce navigateur.";
+        erreurMotDePasse.textContent = "Impossible d’activer le mode admin dans ce navigateur.";
         erreurMotDePasse.hidden = false;
       }
     });
