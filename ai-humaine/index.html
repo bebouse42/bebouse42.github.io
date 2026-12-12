@@ -41,6 +41,35 @@
       font-size: clamp(1.05rem, 2.5vw, 1.22rem);
     }
 
+    .conversation {
+      display: grid;
+      gap: 12px;
+      margin-bottom: 18px;
+    }
+
+    .message-user {
+      justify-self: end;
+      max-width: min(85%, 620px);
+      margin: 0;
+      padding: 14px 18px;
+      border: 1px solid rgb(180 154 255 / 28%);
+      border-radius: 18px 18px 4px 18px;
+      background: linear-gradient(120deg, rgb(180 154 255 / 18%), rgb(241 140 206 / 12%));
+      color: var(--text);
+      overflow-wrap: anywhere;
+      white-space: pre-wrap;
+    }
+
+    .send-status {
+      margin: 12px 4px 0;
+      color: var(--muted);
+      font-size: 0.9rem;
+    }
+
+    .send-status.error {
+      color: #fda4af;
+    }
+
     .composer {
       display: flex;
       align-items: flex-end;
@@ -132,12 +161,15 @@
     <section class="welcome" aria-labelledby="page-title">
       <p class="eyebrow">Un espace pour échanger</p>
       <h1 id="page-title" class="gradient-text">Bonjour 👋</h1>
-      <p class="subtitle">Pose-moi ta question et je te répondrai par e-mail.</p>
+      <p class="subtitle">Écris ta question : elle apparaîtra ici et me sera envoyée par e-mail.</p>
     </section>
+    <div class="conversation" id="conversation" role="log" aria-label="Tes messages"></div>
+    <p class="send-status" id="send-status" role="status" aria-live="polite" hidden></p>
     <form class="composer" id="question-form">
       <label class="visually-hidden" for="question">Ta question</label>
       <textarea id="question" name="question" placeholder="Écris ta question…" rows="2" maxlength="2000" required></textarea>
-      <button class="send-button" type="submit" aria-label="Préparer l'e-mail">↑</button>
+      <input class="visually-hidden" id="website" name="website" type="text" tabindex="-1" autocomplete="off" aria-hidden="true">
+      <button class="send-button" id="send-button" type="submit" aria-label="Envoyer la question">↑</button>
     </form>
   </main>
   <footer>AI humaine peut faire des erreurs. Vérifie les informations importantes.</footer>
@@ -155,12 +187,54 @@
     }
   </style>
   <script>
-    document.getElementById("question-form").addEventListener("submit", (event) => {
+    const URL_ENVOI = "COLLER_ICI_URL_WEB_APP_GOOGLE_APPS_SCRIPT";
+    const formulaire = document.getElementById("question-form");
+    const champQuestion = document.getElementById("question");
+    const champRobot = document.getElementById("website");
+    const conversation = document.getElementById("conversation");
+    const statutEnvoi = document.getElementById("send-status");
+    const boutonEnvoi = document.getElementById("send-button");
+
+    function afficherStatut(message, erreur = false) {
+      statutEnvoi.textContent = message;
+      statutEnvoi.classList.toggle("error", erreur);
+      statutEnvoi.hidden = false;
+    }
+
+    formulaire.addEventListener("submit", async (event) => {
       event.preventDefault();
-      const question = document.getElementById("question").value.trim();
-      const subject = encodeURIComponent("Question pour AI humaine");
-      const body = encodeURIComponent(question);
-      window.open(`mailto:auxence.bastin@gmail.com?subject=${subject}&body=${body}`, "_blank", "noopener");
+      const question = champQuestion.value.trim();
+      if (!question || boutonEnvoi.disabled) return;
+
+      if (URL_ENVOI === "COLLER_ICI_URL_WEB_APP_GOOGLE_APPS_SCRIPT") {
+        afficherStatut("L’envoi automatique n’est pas encore configuré. Il faut d’abord déployer le script Google Apps Script.", true);
+        return;
+      }
+
+      const message = document.createElement("p");
+      message.className = "message-user";
+      message.textContent = question;
+      conversation.append(message);
+      champQuestion.value = "";
+      boutonEnvoi.disabled = true;
+      afficherStatut("Envoi de ta demande…");
+
+      try {
+        await fetch(URL_ENVOI, {
+          method: "POST",
+          mode: "no-cors",
+          headers: { "Content-Type": "application/x-www-form-urlencoded;charset=UTF-8" },
+          body: new URLSearchParams({ message: question, website: champRobot.value })
+        });
+        afficherStatut("Ta demande a été transmise par e-mail.");
+      } catch (erreur) {
+        console.error("Échec de l’envoi de la demande :", erreur);
+        champQuestion.value = question;
+        afficherStatut("L’envoi a échoué. Ta demande est restée dans la zone de texte ; réessaie.", true);
+      } finally {
+        boutonEnvoi.disabled = false;
+        champQuestion.focus();
+      }
     });
   </script>
 </body>
