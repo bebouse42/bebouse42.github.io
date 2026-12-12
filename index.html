@@ -82,11 +82,22 @@
       transition: background 150ms ease, transform 150ms ease;
     }
 
-    .category-link {
+    .category-link,
+    .admin-toggle {
       position: fixed;
       top: 24px;
-      left: 24px;
       z-index: 1;
+    }
+
+    .category-link {
+      left: 24px;
+    }
+
+    .admin-toggle {
+      right: 24px;
+      border: 1px solid #6366f1;
+      cursor: pointer;
+      font: inherit;
     }
 
     .button-group {
@@ -123,6 +134,13 @@
         top: 12px;
         left: 12px;
       }
+
+      .admin-toggle {
+        top: 12px;
+        right: 12px;
+        padding: 0 14px;
+        font-size: 0.85rem;
+      }
     }
   </style>
 </head>
@@ -133,6 +151,7 @@
     target="_blank"
     rel="noopener noreferrer"
   >Ajouter une catégorie</a>
+  <button class="button admin-toggle" type="button">Passer en mode admin</button>
   <main class="categories">
     <section class="featured" aria-labelledby="featured-title">
       <p class="eyebrow">À découvrir</p>
