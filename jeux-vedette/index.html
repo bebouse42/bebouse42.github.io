@@ -68,8 +68,7 @@
       background: transparent;
       color: #e0e7ff;
       font-weight: 700;
-      font: inherit;
-      cursor: pointer;
+      text-decoration: none;
     }
 
     .admin-link:hover,
@@ -152,11 +151,14 @@
     const lienAdmin = document.querySelector("#admin-link");
 
     function actualiserLienAdmin() {
-      lienAdmin.hidden = sessionStorage.getItem("modeAdminActif") !== "true";
+      lienAdmin.hidden = localStorage.getItem("modeAdminActif") !== "true";
     }
 
     actualiserLienAdmin();
     window.addEventListener("pageshow", actualiserLienAdmin);
+    window.addEventListener("storage", (event) => {
+      if (event.key === "modeAdminActif") actualiserLienAdmin();
+    });
 
     function afficherMessage(texte) {
       const element = document.createElement("p");
