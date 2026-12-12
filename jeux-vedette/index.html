@@ -86,6 +86,16 @@
       border: 1px solid #374151;
       border-radius: 16px;
       background: #1f2937;
+      overflow: hidden;
+    }
+
+    .game-image {
+      width: calc(100% + 44px);
+      height: 180px;
+      margin: -22px -22px 18px;
+      display: block;
+      object-fit: cover;
+      background: #111827;
     }
 
     .game h2 {
@@ -167,6 +177,15 @@
 
         const carte = document.createElement("article");
         carte.className = "game";
+
+        if (jeu.image) {
+          const image = document.createElement("img");
+          image.className = "game-image";
+          image.src = jeu.image;
+          image.alt = jeu.alt || `Illustration de ${jeu.titre}`;
+          image.loading = "lazy";
+          carte.append(image);
+        }
 
         const titre = document.createElement("h2");
         titre.textContent = jeu.titre;

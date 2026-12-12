@@ -14,8 +14,13 @@ Ajoute chaque jeu dans le tableau `jeux` avec un titre, une description et une a
     {
       "titre": "Nom du jeu",
       "description": "Une courte présentation.",
+      "image": "https://exemple.com/illustration.jpg",
+      "alt": "Description courte de l’image",
       "url": "https://exemple.com"
     }
   ]
 }
 ```
+
+Le champ `image` est facultatif. S’il est renseigné, utilise une adresse HTTPS ou place
+l’image dans le dépôt puis indique son chemin, par exemple `images/nom-du-jeu.jpg`.
