@@ -77,6 +77,10 @@
       background: #312e81;
     }
 
+    .admin-link[hidden] {
+      display: none;
+    }
+
     .games {
       display: grid;
       grid-template-columns: repeat(auto-fit, minmax(min(100%, 240px), 1fr));
@@ -146,7 +150,13 @@
   <script>
     const liste = document.querySelector("#games");
     const lienAdmin = document.querySelector("#admin-link");
-    lienAdmin.hidden = sessionStorage.getItem("modeAdminActif") !== "true";
+
+    function actualiserLienAdmin() {
+      lienAdmin.hidden = sessionStorage.getItem("modeAdminActif") !== "true";
+    }
+
+    actualiserLienAdmin();
+    window.addEventListener("pageshow", actualiserLienAdmin);
 
     function afficherMessage(texte) {
       const element = document.createElement("p");
