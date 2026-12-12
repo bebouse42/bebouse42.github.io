@@ -1,3 +1,4 @@
+
 <!doctype html>
 <html lang="fr">
 <head>
@@ -6,6 +7,7 @@
   <meta name="theme-color" content="#09070f">
   <title>Jeux en vedette</title>
   <link rel="stylesheet" href="../theme.css">
+
   <style>
     main {
       width: min(100% - 48px, 1160px);
@@ -67,6 +69,7 @@
       display: block;
       object-fit: cover;
       background: var(--surface-raised);
+      cursor: pointer;
     }
 
     .game h2 {
@@ -81,6 +84,7 @@
       margin: 0 0 20px;
       color: var(--muted);
       line-height: 1.55;
+      cursor: pointer;
     }
 
     .game a {
@@ -92,7 +96,6 @@
       color: var(--text);
       font-weight: 700;
       text-decoration: none;
-      transition: background 180ms ease, border-color 180ms ease;
     }
 
     .game a:hover {
@@ -110,6 +113,93 @@
       line-height: 1.6;
     }
 
+    /* Fenêtre du jeu */
+
+    .game-dialog {
+      width: min(calc(100% - 32px), 650px);
+      max-height: 90vh;
+      padding: 0;
+      border: 1px solid var(--line-strong);
+      border-radius: 22px;
+      background: var(--surface-raised);
+      color: var(--text);
+      box-shadow: 0 24px 80px rgb(0 0 0 / 65%);
+      overflow: auto;
+    }
+
+    .game-dialog::backdrop {
+      background: rgb(4 2 8 / 82%);
+      backdrop-filter: blur(7px);
+    }
+
+    .modal-image {
+      display: block;
+      width: 100%;
+      max-height: 320px;
+      object-fit: cover;
+      background: var(--surface);
+    }
+
+    .modal-content {
+      padding: 24px;
+    }
+
+    .modal-content h2 {
+      margin: 0 40px 12px 0;
+      font-size: 1.8rem;
+    }
+
+    .modal-description {
+      color: var(--muted);
+      line-height: 1.65;
+      white-space: pre-wrap;
+    }
+
+    .modal-close {
+      position: absolute;
+      top: 12px;
+      right: 12px;
+      width: 38px;
+      height: 38px;
+      border: 1px solid var(--line-strong);
+      border-radius: 50%;
+      background: rgb(10 7 17 / 85%);
+      color: white;
+      font-size: 1.4rem;
+      cursor: pointer;
+    }
+
+    .modal-actions {
+      display: flex;
+      justify-content: flex-end;
+      flex-wrap: wrap;
+      gap: 10px;
+      margin-top: 28px;
+    }
+
+    .modal-actions button,
+    .modal-actions a {
+      padding: 11px 17px;
+      border: 1px solid var(--line-strong);
+      border-radius: 11px;
+      background: var(--surface);
+      color: var(--text);
+      font: inherit;
+      font-weight: 750;
+      text-decoration: none;
+      cursor: pointer;
+    }
+
+    .modal-actions .share-button {
+      background: var(--surface);
+    }
+
+    .modal-actions .order-button {
+      border-color: transparent;
+      background: var(--gradient);
+      color: var(--background);
+    }
+
     @media (max-width: 700px) {
       main {
         width: min(100% - 32px, 1160px);
@@ -118,9 +208,14 @@
       .page-heading {
         padding-top: 48px;
       }
+
+      .game-dialog {
+        max-height: 85vh;
+      }
     }
   </style>
 </head>
+
 <body>
   <nav class="site-nav" aria-label="Navigation principale">
     <div class="site-nav-inner">
@@ -128,19 +223,28 @@
         <span class="site-brand-mark" aria-hidden="true">B</span>
         <span>bebouse42</span>
       </a>
+
       <div class="site-nav-links">
         <a href="../">Accueil</a>
       </div>
+
       <div class="site-actions">
-        <a class="button button-primary" href="https://bebouse42.github.io/?contact=1#contact">Me contacter</a>
+        <a class="button button-primary"
+           href="https://bebouse42.github.io/?contact=1#contact">
+          Me contacter
+        </a>
       </div>
     </div>
   </nav>
+
   <main>
     <header class="page-heading">
       <p class="eyebrow">Une collection de jeux</p>
       <h1 class="gradient-text">Jeux en vedette</h1>
-      <p class="intro">Une sélection de jeux à découvrir, jouer et partager.</p>
+      <p class="intro">
+        Une sélection de jeux à découvrir, jouer et partager.
+      </p>
+
       <a
         class="button button-primary admin-link"
         id="admin-link"
@@ -150,19 +254,58 @@
         hidden
       >Ajouter un jeu <span aria-hidden="true">＋</span></a>
     </header>
+
     <section class="games" id="games" aria-label="Liste des jeux"></section>
   </main>
+
+  <!-- Fenêtre qui affiche les détails du jeu -->
+
+  <dialog class="game-dialog" id="game-dialog">
+    <button class="modal-close" id="modal-close"
+            type="button" aria-label="Fermer">×</button>
+
+    <img class="modal-image" id="modal-image" alt="">
+
+    <div class="modal-content">
+      <h2 id="modal-title"></h2>
+      <p class="modal-description" id="modal-description"></p>
+
+      <div class="modal-actions">
+        <button class="share-button" id="share-button" type="button">
+          Partager
+        </button>
+
+        <a class="order-button" id="order-button"
+           href="#" target="_blank" rel="noopener noreferrer">
+          Commander
+        </a>
+      </div>
+    </div>
+  </dialog>
 
   <script>
     const liste = document.querySelector("#games");
     const lienAdmin = document.querySelector("#admin-link");
 
+    const fenetre = document.querySelector("#game-dialog");
+    const imageFenetre = document.querySelector("#modal-image");
+    const titreFenetre = document.querySelector("#modal-title");
+    const descriptionFenetre = document.querySelector("#modal-description");
+    const boutonFermer = document.querySelector("#modal-close");
+    const boutonPartager = document.querySelector("#share-button");
+    const boutonCommander = document.querySelector("#order-button");
+
+    let jeuActuel = null;
+
     function actualiserLienAdmin() {
-      lienAdmin.hidden = localStorage.getItem("modeAdminActif") !== "true";
+      lienAdmin.hidden =
+        localStorage.getItem("modeAdminActif") !== "true";
     }
 
     actualiserLienAdmin();
+
     window.addEventListener("pageshow", actualiserLienAdmin);
+
     window.addEventListener("storage", (event) => {
       if (event.key === "modeAdminActif") actualiserLienAdmin();
     });
@@ -174,13 +317,77 @@
       liste.replaceChildren(element);
     }
 
+    function ouvrirFenetre(jeu) {
+      jeuActuel = jeu;
+
+      imageFenetre.src = jeu.image || "";
+      imageFenetre.alt = jeu.alt || `Illustration de ${jeu.titre}`;
+      imageFenetre.hidden = !jeu.image;
+
+      titreFenetre.textContent = jeu.titre;
+      descriptionFenetre.textContent =
+        jeu.description || "Aucune description disponible.";
+
+      if (jeu.url) {
+        boutonCommander.href = jeu.url;
+        boutonCommander.hidden = false;
+      } else {
+        boutonCommander.hidden = true;
+      }
+
+      fenetre.showModal();
+    }
+
+    boutonFermer.addEventListener("click", () => {
+      fenetre.close();
+    });
+
+    // Fermer en cliquant à l'extérieur de la fenêtre
+    fenetre.addEventListener("click", (event) => {
+      if (event.target === fenetre) {
+        fenetre.close();
+      }
+    });
+
+    // Partager le jeu
+    boutonPartager.addEventListener("click", async () => {
+      if (!jeuActuel) return;
+
+      const lien = new URL(jeuActuel.url || window.location.href).href;
+
+      try {
+        if (navigator.share) {
+          await navigator.share({
+            title: jeuActuel.titre,
+            text: jeuActuel.description || "",
+            url: lien
+          });
+        } else {
+          await navigator.clipboard.writeText(lien);
+          boutonPartager.textContent = "Lien copié !";
+
+          setTimeout(() => {
+            boutonPartager.textContent = "Partager";
+          }, 2000);
+        }
+      } catch (erreur) {
+        if (erreur.name !== "AbortError") {
+          alert("Impossible de partager ce jeu.");
+        }
+      }
+    });
+
     async function chargerJeux() {
-      const reponse = await fetch("./jeux.json", { cache: "no-store" });
+      const reponse = await fetch("./jeux.json", {
+        cache: "no-store"
+      });
+
       if (!reponse.ok) {
-        throw new Error(`Impossible de charger la liste des jeux (${reponse.status}).`);
+        throw new Error("Impossible de charger la liste des jeux.");
       }
 
       const donnees = await reponse.json();
+
       if (!Array.isArray(donnees.jeux)) {
         throw new Error("Le fichier des jeux ne contient pas une liste valide.");
       }
@@ -196,8 +403,10 @@
         }
 
         let url;
+
         if (jeu.url) {
           url = new URL(jeu.url);
+
           if (url.protocol !== "https:") {
             throw new Error("Les liens des jeux doivent utiliser HTTPS.");
           }
@@ -212,17 +421,26 @@
           image.src = jeu.image;
           image.alt = jeu.alt || `Illustration de ${jeu.titre}`;
           image.loading = "lazy";
+
+          image.addEventListener("click", () => {
+            ouvrirFenetre(jeu);
+          });
+
           carte.append(image);
         }
 
         const titre = document.createElement("h2");
         titre.textContent = jeu.titre;
-
         carte.append(titre);
 
         if (jeu.description) {
           const description = document.createElement("p");
           description.textContent = jeu.description;
+
+          description.addEventListener("click", () => {
+            ouvrirFenetre(jeu);
+          });
+
           carte.append(description);
         }
 
@@ -243,7 +461,9 @@
 
     chargerJeux().catch((erreur) => {
       console.error("Échec du chargement des jeux :", erreur);
-      afficherMessage("Les jeux n’ont pas pu être chargés. Réessaie plus tard.");
+      afficherMessage(
+        "Les jeux n’ont pas pu être chargés. Réessaie plus tard."
+      );
     });
   </script>
 </body>
