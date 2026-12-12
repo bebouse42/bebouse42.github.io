@@ -268,7 +268,15 @@
     const erreurMotDePasse = document.querySelector("#admin-error");
     const empreinteMotDePasse = "e037796fe58257f528d57cffe4f2237d7325d6fd59c73fdd07edadf167bdfc4c";
 
-    boutonAdmin.addEventListener("click", () => dialogueAdmin.showModal());
+    boutonAdmin.addEventListener("click", () => {
+      if (boutonAdmin.getAttribute("aria-pressed") === "true") {
+        boutonAdmin.textContent = "Passer en mode admin";
+        boutonAdmin.setAttribute("aria-pressed", "false");
+        return;
+      }
+
+      dialogueAdmin.showModal();
+    });
     document.querySelector("#admin-cancel").addEventListener("click", () => dialogueAdmin.close());
 
     formulaireAdmin.addEventListener("submit", async (event) => {
