@@ -6,7 +6,7 @@ site ou je découvre la programation
 Le bouton « Ajouter un jeu » ouvre l’éditeur GitHub du fichier `jeux-vedette/jeux.json`.
 Il faut être connecté à GitHub et avoir les droits d’écriture sur le dépôt pour enregistrer des modifications.
 
-Ajoute chaque jeu dans le tableau `jeux` avec un titre, une description et une adresse HTTPS :
+Ajoute chaque jeu dans le tableau `jeux` avec un titre. La description, l’image et l’adresse HTTPS sont facultatives :
 
 ```json
 {

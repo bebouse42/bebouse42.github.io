@@ -43,6 +43,8 @@
 
     .game {
       display: flex;
+      width: min(100%, 280px);
+      min-height: 360px;
       flex-direction: column;
       padding: 20px;
       border: 1px solid var(--line);
@@ -70,6 +72,7 @@
     .game h2 {
       margin: 0 0 8px;
       font-size: 1.3rem;
+      font-weight: 700;
       letter-spacing: -0.02em;
     }
 
@@ -186,13 +189,16 @@
       }
 
       const cartes = donnees.jeux.map((jeu) => {
-        if (!jeu.titre || !jeu.description || !jeu.url) {
-          throw new Error("Un jeu ne contient pas toutes les informations requises.");
+        if (!jeu.titre) {
+          throw new Error("Un jeu ne contient pas de titre.");
         }
 
-        const url = new URL(jeu.url);
-        if (url.protocol !== "https:") {
-          throw new Error("Les liens des jeux doivent utiliser HTTPS.");
+        let url;
+        if (jeu.url) {
+          url = new URL(jeu.url);
+          if (url.protocol !== "https:") {
+            throw new Error("Les liens des jeux doivent utiliser HTTPS.");
+          }
         }
 
         const carte = document.createElement("article");
@@ -210,16 +216,23 @@
         const titre = document.createElement("h2");
         titre.textContent = jeu.titre;
 
-        const description = document.createElement("p");
-        description.textContent = jeu.description;
+        carte.append(titre);
 
-        const lien = document.createElement("a");
-        lien.href = url.href;
-        lien.target = "_blank";
-        lien.rel = "noopener noreferrer";
-        lien.textContent = "Jouer";
+        if (jeu.description) {
+          const description = document.createElement("p");
+          description.textContent = jeu.description;
+          carte.append(description);
+        }
 
-        carte.append(titre, description, lien);
+        if (url) {
+          const lien = document.createElement("a");
+          lien.href = url.href;
+          lien.target = "_blank";
+          lien.rel = "noopener noreferrer";
+          lien.textContent = "Jouer";
+          carte.append(lien);
+        }
+
         return carte;
       });
 

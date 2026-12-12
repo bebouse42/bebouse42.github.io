@@ -1,3 +1,9 @@
 {
-  "jeux": []
+  "jeux": [
+    {
+      "titre": "mario kart world",
+      "image": "./images/mario-kart-world.webp",
+      "alt": "Mario Kart World, des personnages font la course en kart."
+    }
+  ]
 }
