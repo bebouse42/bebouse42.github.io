@@ -294,6 +294,14 @@
     </form>
   </dialog>
   <script>
+    function allerAuContact() {
+      if (window.location.hash !== "#contact") return;
+      document.querySelector("#contact").scrollIntoView({ behavior: "smooth", block: "start" });
+    }
+
+    window.addEventListener("pageshow", allerAuContact);
+    window.addEventListener("hashchange", allerAuContact);
+
     const CLE_MODE_ADMIN = "modeAdminActif";
     const boutonAdmin = document.querySelector("#admin-toggle");
     const lienCategorie = document.querySelector("#category-link");
