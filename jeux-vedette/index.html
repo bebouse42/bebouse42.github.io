@@ -65,14 +65,91 @@
       padding: 11px 16px;
       border: 1px solid #6366f1;
       border-radius: 10px;
+      background: transparent;
       color: #e0e7ff;
       font-weight: 700;
-      text-decoration: none;
+      font: inherit;
+      cursor: pointer;
     }
 
     .admin-link:hover,
     .admin-link:focus-visible {
       background: #312e81;
+    }
+
+    .admin-dialog {
+      width: min(calc(100% - 32px), 420px);
+      padding: 28px;
+      border: 1px solid #4f46e5;
+      border-radius: 18px;
+      background: #1f2937;
+      color: #f9fafb;
+      box-shadow: 0 24px 70px #080b1670;
+    }
+
+    .admin-dialog::backdrop {
+      background: #080b16b8;
+      backdrop-filter: blur(4px);
+    }
+
+    .admin-dialog h2 {
+      margin: 0 0 10px;
+    }
+
+    .admin-dialog p {
+      color: #cbd5e1;
+      line-height: 1.5;
+    }
+
+    .admin-dialog label {
+      display: block;
+      margin: 20px 0 8px;
+      font-weight: 700;
+    }
+
+    .admin-dialog input {
+      width: 100%;
+      min-height: 44px;
+      padding: 0 12px;
+      border: 1px solid #64748b;
+      border-radius: 8px;
+      background: #111827;
+      color: #f9fafb;
+      font: inherit;
+    }
+
+    .admin-dialog input:focus-visible {
+      outline: 3px solid #a5b4fc;
+      outline-offset: 2px;
+    }
+
+    .admin-error {
+      margin: 10px 0 0;
+      color: #fca5a5 !important;
+    }
+
+    .admin-actions {
+      display: flex;
+      justify-content: flex-end;
+      gap: 10px;
+      margin-top: 24px;
+    }
+
+    .admin-actions button {
+      min-height: 42px;
+      padding: 0 14px;
+      border: 1px solid #6366f1;
+      border-radius: 9px;
+      background: #6366f1;
+      color: white;
+      font: inherit;
+      font-weight: 700;
+      cursor: pointer;
+    }
+
+    .admin-actions .admin-cancel {
+      background: transparent;
+      color: #e0e7ff;
     }
 
     .games {
@@ -128,19 +205,75 @@
     <a class="back-link" href="../">← Retour à l’accueil</a>
     <div class="page-heading">
       <h1>Jeux en vedette</h1>
-      <a
-        class="admin-link"
-        href="https://github.com/bebouse42/bebouse42.github.io/edit/main/jeux-vedette/jeux.json"
-        target="_blank"
-        rel="noopener noreferrer"
-      >Ajouter un jeu</a>
+      <button class="admin-link" id="admin-button" type="button">Ajouter un jeu</button>
     </div>
     <p class="intro">Une sélection de jeux à découvrir.</p>
     <section class="games" id="games" aria-label="Liste des jeux"></section>
   </main>
 
+  <dialog class="admin-dialog" id="admin-dialog" aria-labelledby="admin-title">
+    <form id="admin-form">
+      <h2 id="admin-title">Ajouter un jeu</h2>
+      <p>Saisis le mot de passe pour ouvrir l’éditeur.</p>
+      <label for="admin-password">Mot de passe</label>
+      <input id="admin-password" type="password" autocomplete="current-password" required autofocus>
+      <p class="admin-error" id="admin-error" role="alert" hidden>Mot de passe incorrect.</p>
+      <div class="admin-actions">
+        <button class="admin-cancel" id="admin-cancel" type="button">Annuler</button>
+        <button type="submit">Continuer</button>
+      </div>
+    </form>
+  </dialog>
+
   <script>
     const liste = document.querySelector("#games");
+    const boutonAdmin = document.querySelector("#admin-button");
+    const dialogueAdmin = document.querySelector("#admin-dialog");
+    const formulaireAdmin = document.querySelector("#admin-form");
+    const champMotDePasse = document.querySelector("#admin-password");
+    const erreurMotDePasse = document.querySelector("#admin-error");
+    const lienEdition = "https://github.com/bebouse42/bebouse42.github.io/edit/main/jeux-vedette/jeux.json";
+    const empreinteMotDePasse = "e037796fe58257f528d57cffe4f2237d7325d6fd59c73fdd07edadf167bdfc4c";
+
+    boutonAdmin.addEventListener("click", () => dialogueAdmin.showModal());
+    document.querySelector("#admin-cancel").addEventListener("click", () => dialogueAdmin.close());
+
+    formulaireAdmin.addEventListener("submit", async (event) => {
+      event.preventDefault();
+      erreurMotDePasse.hidden = true;
+      const nouvelOnglet = window.open("about:blank", "_blank");
+      if (nouvelOnglet) nouvelOnglet.opener = null;
+
+      try {
+        const empreinte = await crypto.subtle.digest(
+          "SHA-256",
+          new TextEncoder().encode(champMotDePasse.value)
+        );
+        const valeur = Array.from(new Uint8Array(empreinte), (octet) =>
+          octet.toString(16).padStart(2, "0")
+        ).join("");
+
+        if (valeur !== empreinteMotDePasse) {
+          nouvelOnglet?.close();
+          erreurMotDePasse.hidden = false;
+          champMotDePasse.focus();
+          return;
+        }
+
+        champMotDePasse.value = "";
+        dialogueAdmin.close();
+        if (nouvelOnglet) {
+          nouvelOnglet.location.href = lienEdition;
+        } else {
+          window.location.assign(lienEdition);
+        }
+      } catch (erreur) {
+        nouvelOnglet?.close();
+        console.error("Échec de la vérification du mot de passe :", erreur);
+        erreurMotDePasse.textContent = "Impossible de vérifier le mot de passe dans ce navigateur.";
+        erreurMotDePasse.hidden = false;
+      }
+    });
 
     function afficherMessage(texte) {
       const element = document.createElement("p");
