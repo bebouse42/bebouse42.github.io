@@ -71,6 +71,13 @@
       transition: background 150ms ease, transform 150ms ease;
     }
 
+    .category-link {
+      position: fixed;
+      top: 24px;
+      left: 24px;
+      z-index: 1;
+    }
+
     .button-group {
       display: flex;
       flex-wrap: wrap;
@@ -100,10 +107,21 @@
       .featured {
         padding: 28px;
       }
+
+      .category-link {
+        top: 12px;
+        left: 12px;
+      }
     }
   </style>
 </head>
 <body>
+  <a
+    class="button category-link"
+    href="https://chatgpt.com/"
+    target="_blank"
+    rel="noopener noreferrer"
+  >Ajouter une catégorie</a>
   <main>
     <section class="featured" aria-labelledby="featured-title">
       <p class="eyebrow">À découvrir</p>
@@ -111,12 +129,6 @@
       <p class="description">Retrouve ici une sélection de jeux à découvrir et à ajouter au fil du temps.</p>
       <div class="button-group">
         <a class="button" href="https://bebouse42.github.io/jeux-vedette/">Voir les jeux</a>
-        <a
-          class="button button-secondary"
-          href="https://github.com/bebouse42/bebouse42.github.io/edit/main/jeux-vedette/jeux.json"
-          target="_blank"
-          rel="noopener noreferrer"
-        >Ajouter un jeu</a>
       </div>
     </section>
   </main>
