@@ -8,3 +8,14 @@
     }
   ]
 }
+
+{
+  "jeux": [
+    {
+      "titre": "Fortnite",
+      "image": "./images/fortnite.webp",
+      "alt": "Fortnite, des personnages évoluent dans un univers coloré.",
+      "description": "Fortnite est un jeu multijoueur incontournable dans lequel tu peux explorer une grande île, construire, relever des défis et affronter d'autres joueurs. Profite de nombreux modes de jeu, découvre des événements spéciaux et joue avec tes amis ! 🎮🏆"
+    }
+  ]
+}
