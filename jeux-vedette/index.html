@@ -457,9 +457,6 @@
       });
 
       liste.replaceChildren(...cartes);
-    }
-
- 
     chargerJeux().catch((erreur) => {
       console.error("Échec du chargement des jeux :", erreur);
       afficherMessage(
