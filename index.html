@@ -104,6 +104,12 @@
       font: inherit;
     }
 
+    .category-link {
+      border: 0;
+      cursor: pointer;
+      font: inherit;
+    }
+
     .admin-dialog {
       width: min(calc(100% - 32px), 420px);
       padding: 28px;
@@ -224,12 +230,7 @@
   </style>
 </head>
 <body>
-  <a
-    class="button category-link"
-    id="category-link"
-    href="https://chatgpt.com/"
-    hidden
-  >Ajouter une catégorie</a>
+  <button class="button category-link" id="category-link" type="button" hidden>Ajouter une catégorie</button>
   <button class="button admin-toggle" id="admin-toggle" type="button" aria-pressed="false">Passer en mode admin</button>
   <main class="categories">
     <section class="featured" aria-labelledby="featured-title">
@@ -277,6 +278,19 @@
     function actualiserLienCategorie() {
       lienCategorie.hidden = localStorage.getItem(CLE_MODE_ADMIN) !== "true";
     }
+
+    lienCategorie.addEventListener("click", () => {
+      window.open(
+        "https://github.com/bebouse42/bebouse42.github.io/blob/b1e050a8a75606d752123692c2b398da21d0b3c8/index.html",
+        "_blank",
+        "noopener,noreferrer"
+      );
+      window.open(
+        "https://chatgpt.com/c/6b1d4c83-92e8-83eb-8ded-982ad41b625f",
+        "_blank",
+        "noopener,noreferrer"
+      );
+    });
 
     actualiserLienCategorie();
     window.addEventListener("storage", (event) => {
