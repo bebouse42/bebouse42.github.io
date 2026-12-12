@@ -3,134 +3,131 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta name="theme-color" content="#111827">
-  <title>Jeux en vedette</title>
+  <meta name="theme-color" content="#09070f">
+  <title>bebouse42 · mes sites</title>
+  <link rel="stylesheet" href="theme.css">
   <style>
-    :root {
-      color-scheme: dark;
-      font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
-      background: #111827;
-      color: #f9fafb;
+    .home-main {
+      width: min(100% - 48px, 1160px);
+      margin: 0 auto;
     }
 
-    * {
-      box-sizing: border-box;
+    .home-hero {
+      padding: clamp(56px, 9vw, 112px) 0 50px;
     }
 
-    body {
-      min-height: 100vh;
+    .home-hero .eyebrow {
+      margin: 0 0 12px;
+    }
+
+    .home-hero h1 {
       margin: 0;
-      display: grid;
-      place-items: center;
-      padding: 24px;
-      background: radial-gradient(ellipse at top, #312e81 0, #111827 58%);
+      font-size: clamp(3.4rem, 10vw, 6.7rem);
+      font-weight: 900;
+      letter-spacing: -0.065em;
+      line-height: 0.98;
+    }
+
+    .home-hero p:last-child {
+      max-width: 620px;
+      margin: 20px 0 0;
+      color: #d3cce3;
+      font-size: clamp(1.05rem, 2.4vw, 1.3rem);
+    }
+
+    .section-heading {
+      display: flex;
+      align-items: baseline;
+      gap: 12px;
+      margin: 0 0 20px;
+      font-size: clamp(1.6rem, 4vw, 2rem);
+      letter-spacing: -0.03em;
+    }
+
+    .section-heading span {
+      color: var(--faint);
+      font-size: 0.9rem;
+      font-weight: 700;
     }
 
     .categories {
       display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
       gap: 20px;
-      width: min(100%, 560px);
+      padding-bottom: 88px;
     }
 
     .featured {
-      width: 100%;
-      padding: 40px;
-      border: 1px solid #4f46e5;
-      border-radius: 24px;
-      background: linear-gradient(145deg, #1f2937, #171b2c);
-      box-shadow: 0 24px 70px #080b1670;
+      display: flex;
+      min-height: 270px;
+      flex-direction: column;
+      align-items: flex-start;
+      padding: clamp(24px, 4vw, 36px);
+      border: 1px solid var(--line);
+      border-radius: 22px;
+      background: linear-gradient(145deg, rgb(25 19 38 / 95%), var(--surface));
+      box-shadow: 0 24px 70px rgb(0 0 0 / 24%);
+      transition: transform 220ms ease, border-color 220ms ease, box-shadow 220ms ease;
     }
 
-    .eyebrow {
+    .featured:hover {
+      transform: translateY(-4px);
+      border-color: var(--line-strong);
+      box-shadow: 0 28px 65px -28px rgb(180 154 255 / 55%);
+    }
+
+    .featured .eyebrow {
       margin: 0 0 12px;
-      color: #a5b4fc;
-      font-size: 0.8rem;
-      font-weight: 700;
-      letter-spacing: 0.14em;
-      text-transform: uppercase;
     }
 
-    h1 {
+    .featured h2 {
       margin: 0;
-      font-size: clamp(2rem, 7vw, 3rem);
-      line-height: 1.1;
-    }
-
-    .category-title {
-      margin: 0 0 16px;
-      font-size: 1.5rem;
+      font-size: clamp(1.7rem, 4vw, 2.15rem);
+      letter-spacing: -0.035em;
     }
 
     .description {
-      margin: 16px 0 28px;
-      color: #cbd5e1;
-      font-size: 1.05rem;
+      flex: 1;
+      margin: 12px 0 24px;
+      color: var(--muted);
+      font-size: 1rem;
       line-height: 1.65;
     }
 
-    .button {
-      display: inline-flex;
-      min-height: 48px;
-      align-items: center;
-      justify-content: center;
-      padding: 0 22px;
-      border-radius: 12px;
-      background: #6366f1;
-      color: white;
-      font-weight: 700;
-      text-decoration: none;
-      transition: background 150ms ease, transform 150ms ease;
-    }
-
-    .category-link,
-    .admin-toggle {
-      position: fixed;
-      top: 24px;
-      z-index: 1;
+    .button-group {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
     }
 
     .category-link {
-      left: 24px;
-    }
-
-    .category-link[hidden] {
-      display: none;
-    }
-
-    .admin-toggle {
-      right: 24px;
-      border: 1px solid #6366f1;
-      cursor: pointer;
-      font: inherit;
-    }
-
-    .category-link {
-      border: 0;
-      cursor: pointer;
-      font: inherit;
+      min-height: 40px;
+      padding: 0 12px;
+      font-size: 0.82rem;
     }
 
     .admin-dialog {
       width: min(calc(100% - 32px), 420px);
       padding: 28px;
-      border: 1px solid #4f46e5;
-      border-radius: 18px;
-      background: #1f2937;
-      color: #f9fafb;
-      box-shadow: 0 24px 70px #080b1670;
+      border: 1px solid var(--line-strong);
+      border-radius: 20px;
+      background: var(--surface-raised);
+      color: var(--text);
+      box-shadow: 0 24px 70px rgb(0 0 0 / 55%);
     }
 
     .admin-dialog::backdrop {
-      background: #080b16b8;
-      backdrop-filter: blur(4px);
+      background: rgb(4 2 8 / 78%);
+      backdrop-filter: blur(8px);
     }
 
     .admin-dialog h2 {
       margin: 0 0 10px;
+      letter-spacing: -0.03em;
     }
 
     .admin-dialog p {
-      color: #cbd5e1;
+      color: var(--muted);
       line-height: 1.5;
     }
 
@@ -142,23 +139,17 @@
 
     .admin-dialog input {
       width: 100%;
-      min-height: 44px;
+      min-height: 46px;
       padding: 0 12px;
-      border: 1px solid #64748b;
-      border-radius: 8px;
-      background: #111827;
-      color: #f9fafb;
-      font: inherit;
-    }
-
-    .admin-dialog input:focus-visible {
-      outline: 3px solid #a5b4fc;
-      outline-offset: 2px;
+      border: 1px solid var(--line-strong);
+      border-radius: 11px;
+      background: var(--background);
+      color: var(--text);
     }
 
     .admin-error {
       margin: 10px 0 0;
-      color: #fca5a5 !important;
+      color: #fda4af !important;
     }
 
     .admin-actions {
@@ -171,84 +162,78 @@
     .admin-actions button {
       min-height: 42px;
       padding: 0 14px;
-      border: 1px solid #6366f1;
-      border-radius: 9px;
-      background: #6366f1;
-      color: white;
-      font: inherit;
-      font-weight: 700;
+      border: 1px solid transparent;
+      border-radius: 10px;
+      background: var(--gradient);
+      color: var(--background);
+      font-weight: 750;
       cursor: pointer;
     }
 
     .admin-actions .admin-cancel {
+      border-color: var(--line-strong);
       background: transparent;
-      color: #e0e7ff;
+      color: var(--text);
     }
 
-    .button-group {
-      display: flex;
-      flex-wrap: wrap;
-      gap: 12px;
-    }
+    @media (max-width: 700px) {
+      .home-main {
+        width: min(100% - 32px, 1160px);
+      }
 
-    .button-secondary {
-      border: 1px solid #6366f1;
-      background: transparent;
-    }
+      .categories {
+        grid-template-columns: 1fr;
+        gap: 14px;
+        padding-bottom: 56px;
+      }
 
-    .button-secondary:hover {
-      background: #312e81;
-    }
-
-    .button:hover {
-      transform: translateY(-2px);
-      background: #4f46e5;
-    }
-
-    .button:focus-visible {
-      outline: 3px solid #c7d2fe;
-      outline-offset: 3px;
-    }
-
-    @media (max-width: 480px) {
       .featured {
-        padding: 28px;
-      }
-
-      .category-link {
-        top: 12px;
-        left: 12px;
-      }
-
-      .admin-toggle {
-        top: 12px;
-        right: 12px;
-        padding: 0 14px;
-        font-size: 0.85rem;
+        min-height: 240px;
       }
     }
   </style>
 </head>
 <body>
-  <button class="button category-link" id="category-link" type="button" hidden>Ajouter une catégorie</button>
-  <button class="button admin-toggle" id="admin-toggle" type="button" aria-pressed="false">Passer en mode admin</button>
-  <main class="categories">
-    <section class="featured" aria-labelledby="featured-title">
-      <p class="eyebrow">À découvrir</p>
-      <h1 id="featured-title">Jeux en vedette</h1>
-      <p class="description">Retrouve ici une sélection de jeux à découvrir et à ajouter au fil du temps.</p>
-      <div class="button-group">
-        <a class="button" href="https://bebouse42.github.io/jeux-vedette/">
-          🎮 Jeux en vedette
-        </a>
+  <nav class="site-nav" aria-label="Navigation principale">
+    <div class="site-nav-inner">
+      <a class="site-brand" href="/" aria-label="bebouse42, accueil">
+        <span class="site-brand-mark" aria-hidden="true">B</span>
+        <span>bebouse42</span>
+      </a>
+      <div class="site-nav-links">
+        <a href="#sites">Mes sites</a>
       </div>
-    </section>
-    <section class="featured" aria-labelledby="ai-category-title">
-      <h2 class="category-title" id="ai-category-title">AI</h2>
-      <div class="button-group">
-        <a class="button" href="https://bebouse42.github.io/ai-humaine/?v=409ab87">
-          🤖 AI humaine
-        </a>
+      <div class="site-actions">
+        <button class="button button-quiet category-link" id="category-link" type="button" hidden>Ajouter une catégorie</button>
+        <button class="button button-primary admin-toggle" id="admin-toggle" type="button" aria-pressed="false">Passer en mode admin</button>
+      </div>
+    </div>
+  </nav>
+  <main class="home-main">
+    <header class="home-hero">
+      <p class="eyebrow">Bienvenue sur mon espace</p>
+      <h1 class="gradient-text">Mes sites<br>et projets.</h1>
+      <p>Jeux, idées et outils créés pour explorer, jouer et apprendre. Choisis un univers pour commencer.</p>
+    </header>
+    <section id="sites" aria-labelledby="sites-heading">
+      <h2 class="section-heading" id="sites-heading">À découvrir <span>02 projets</span></h2>
+      <div class="categories">
+        <article class="featured" aria-labelledby="featured-title">
+          <p class="eyebrow">🎮 Jeux</p>
+          <h2 id="featured-title">Jeux en vedette</h2>
+          <p class="description">Retrouve une sélection de jeux à découvrir et à ajouter au fil du temps.</p>
+          <div class="button-group">
+            <a class="button button-primary" href="https://bebouse42.github.io/jeux-vedette/">Explorer les jeux <span aria-hidden="true">→</span></a>
+          </div>
+        </article>
+        <article class="featured" aria-labelledby="ai-category-title">
+          <p class="eyebrow">🤖 Assistant</p>
+          <h2 id="ai-category-title">AI humaine</h2>
+          <p class="description">Une page pour poser tes questions et échanger simplement.</p>
+          <div class="button-group">
+            <a class="button button-primary" href="https://bebouse42.github.io/ai-humaine/?v=20261212">Découvrir AI humaine <span aria-hidden="true">→</span></a>
+          </div>
+        </article>
       </div>
     </section>
   </main>

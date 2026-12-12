@@ -3,146 +3,148 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta name="theme-color" content="#111827">
+  <meta name="theme-color" content="#09070f">
   <title>Jeux en vedette</title>
+  <link rel="stylesheet" href="../theme.css">
   <style>
-    :root {
-      color-scheme: dark;
-      font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
-      background: #111827;
-      color: #f9fafb;
-    }
-
-    * {
-      box-sizing: border-box;
-    }
-
-    body {
-      min-height: 100vh;
-      margin: 0;
-      padding: 48px 24px;
-      background: radial-gradient(ellipse at top, #312e81 0, #111827 58%);
-    }
-
     main {
-      width: min(100%, 960px);
+      width: min(100% - 48px, 1160px);
       margin: 0 auto;
-    }
-
-    .back-link {
-      display: inline-block;
-      margin-bottom: 32px;
-      color: #c7d2fe;
-      text-decoration: none;
-    }
-
-    .back-link:hover {
-      text-decoration: underline;
+      padding-bottom: 72px;
     }
 
     .page-heading {
-      display: flex;
-      flex-wrap: wrap;
-      align-items: center;
-      justify-content: space-between;
-      gap: 20px;
-      margin-bottom: 12px;
+      padding: 70px 0 28px;
     }
 
     h1 {
       margin: 0;
-      font-size: clamp(2rem, 7vw, 3rem);
+      font-size: clamp(3rem, 8vw, 5.5rem);
+      letter-spacing: -0.06em;
+      line-height: 1;
     }
 
     .intro {
-      margin: 0 0 32px;
-      color: #cbd5e1;
-      line-height: 1.6;
+      max-width: 620px;
+      margin: 18px 0 0;
+      color: var(--muted);
+      font-size: 1.1rem;
     }
 
     .admin-link {
-      flex: 0 0 auto;
-      padding: 11px 16px;
-      border: 1px solid #6366f1;
-      border-radius: 10px;
-      background: transparent;
-      color: #e0e7ff;
-      font-weight: 700;
-      text-decoration: none;
-    }
-
-    .admin-link:hover,
-    .admin-link:focus-visible {
-      background: #312e81;
-    }
-
-    .admin-link[hidden] {
-      display: none;
+      margin-top: 24px;
     }
 
     .games {
       display: grid;
-      grid-template-columns: repeat(auto-fit, minmax(min(100%, 240px), 1fr));
-      gap: 18px;
+      grid-template-columns: repeat(auto-fit, minmax(min(100%, 280px), 1fr));
+      gap: 20px;
     }
 
     .game {
-      padding: 22px;
-      border: 1px solid #374151;
-      border-radius: 16px;
-      background: #1f2937;
+      display: flex;
+      flex-direction: column;
+      padding: 20px;
+      border: 1px solid var(--line);
+      border-radius: 20px;
+      background: var(--surface);
       overflow: hidden;
+      transition: transform 220ms ease, border-color 220ms ease, box-shadow 220ms ease;
+    }
+
+    .game:hover {
+      transform: translateY(-4px);
+      border-color: var(--line-strong);
+      box-shadow: 0 22px 50px -26px rgb(180 154 255 / 55%);
     }
 
     .game-image {
-      width: calc(100% + 44px);
-      height: 180px;
-      margin: -22px -22px 18px;
+      width: calc(100% + 40px);
+      height: 190px;
+      margin: -20px -20px 20px;
       display: block;
       object-fit: cover;
-      background: #111827;
+      background: var(--surface-raised);
     }
 
     .game h2 {
-      margin: 0 0 10px;
-      font-size: 1.25rem;
+      margin: 0 0 8px;
+      font-size: 1.3rem;
+      letter-spacing: -0.02em;
     }
 
     .game p {
-      margin: 0 0 18px;
-      color: #cbd5e1;
+      flex: 1;
+      margin: 0 0 20px;
+      color: var(--muted);
       line-height: 1.55;
     }
 
     .game a {
-      color: #a5b4fc;
+      align-self: flex-start;
+      padding: 8px 13px;
+      border: 1px solid var(--line-strong);
+      border-radius: 10px;
+      background: var(--surface-raised);
+      color: var(--text);
       font-weight: 700;
+      text-decoration: none;
+      transition: background 180ms ease, border-color 180ms ease;
+    }
+
+    .game a:hover {
+      border-color: var(--violet);
+      background: var(--gradient);
+      color: var(--background);
     }
 
     .empty {
+      grid-column: 1 / -1;
       padding: 24px;
-      border: 1px dashed #64748b;
+      border: 1px dashed var(--line-strong);
       border-radius: 16px;
-      color: #cbd5e1;
+      color: var(--muted);
       line-height: 1.6;
+    }
+
+    @media (max-width: 700px) {
+      main {
+        width: min(100% - 32px, 1160px);
+      }
+
+      .page-heading {
+        padding-top: 48px;
+      }
     }
   </style>
 </head>
 <body>
+  <nav class="site-nav" aria-label="Navigation principale">
+    <div class="site-nav-inner">
+      <a class="site-brand" href="../" aria-label="bebouse42, accueil">
+        <span class="site-brand-mark" aria-hidden="true">B</span>
+        <span>bebouse42</span>
+      </a>
+      <div class="site-nav-links">
+        <a href="../">Accueil</a>
+        <a href="../ai-humaine/">AI humaine</a>
+      </div>
+    </div>
+  </nav>
   <main>
-    <a class="back-link" href="../">← Retour à l’accueil</a>
-    <div class="page-heading">
-      <h1>Jeux en vedette</h1>
+    <header class="page-heading">
+      <p class="eyebrow">Une collection de jeux</p>
+      <h1 class="gradient-text">Jeux en vedette</h1>
+      <p class="intro">Une sélection de jeux à découvrir, jouer et partager.</p>
       <a
-        class="admin-link"
+        class="button button-primary admin-link"
         id="admin-link"
         href="https://github.com/bebouse42/bebouse42.github.io/edit/main/jeux-vedette/jeux.json"
         target="_blank"
         rel="noopener noreferrer"
         hidden
-      >Ajouter un jeu</a>
-    </div>
-    <p class="intro">Une sélection de jeux à découvrir.</p>
+      >Ajouter un jeu <span aria-hidden="true">＋</span></a>
+    </header>
     <section class="games" id="games" aria-label="Liste des jeux"></section>
   </main>
 
