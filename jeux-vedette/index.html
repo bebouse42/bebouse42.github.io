@@ -40,15 +40,38 @@
       text-decoration: underline;
     }
 
+    .page-heading {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 20px;
+      margin-bottom: 12px;
+    }
+
     h1 {
       margin: 0;
       font-size: clamp(2rem, 7vw, 3rem);
     }
 
     .intro {
-      margin: 12px 0 32px;
+      margin: 0 0 32px;
       color: #cbd5e1;
       line-height: 1.6;
+    }
+
+    .admin-link {
+      flex: 0 0 auto;
+      padding: 11px 16px;
+      border: 1px solid #6366f1;
+      border-radius: 10px;
+      color: #e0e7ff;
+      font-weight: 700;
+      text-decoration: none;
+    }
+
+    .admin-link:hover,
+    .admin-link:focus-visible {
+      background: #312e81;
     }
 
     .games {
@@ -92,26 +115,55 @@
 <body>
   <main>
     <a class="back-link" href="../">← Retour à l’accueil</a>
-    <h1>Jeux en vedette</h1>
+    <div class="page-heading">
+      <h1>Jeux en vedette</h1>
+      <a
+        class="admin-link"
+        href="https://github.com/bebouse42/bebouse42.github.io/edit/main/jeux-vedette/jeux.json"
+        target="_blank"
+        rel="noopener noreferrer"
+      >Ajouter un jeu</a>
+    </div>
     <p class="intro">Une sélection de jeux à découvrir.</p>
     <section class="games" id="games" aria-label="Liste des jeux"></section>
   </main>
 
   <script>
-    // Pour ajouter un jeu, copie une entrée et remplace son titre, sa description et son lien.
-    const jeux = [
-      // { titre: "Mon jeu", description: "Une courte présentation.", url: "https://exemple.com" },
-    ];
-
     const liste = document.querySelector("#games");
 
-    if (jeux.length === 0) {
-      const message = document.createElement("p");
-      message.className = "empty";
-      message.textContent = "Aucun jeu pour le moment. Ajoute un jeu dans le tableau « jeux » en bas de ce fichier pour le faire apparaître ici.";
-      liste.append(message);
-    } else {
-      for (const jeu of jeux) {
+    function afficherMessage(texte) {
+      const element = document.createElement("p");
+      element.className = "empty";
+      element.textContent = texte;
+      liste.replaceChildren(element);
+    }
+
+    async function chargerJeux() {
+      const reponse = await fetch("./jeux.json", { cache: "no-store" });
+      if (!reponse.ok) {
+        throw new Error(`Impossible de charger la liste des jeux (${reponse.status}).`);
+      }
+
+      const donnees = await reponse.json();
+      if (!Array.isArray(donnees.jeux)) {
+        throw new Error("Le fichier des jeux ne contient pas une liste valide.");
+      }
+
+      if (donnees.jeux.length === 0) {
+        afficherMessage("Aucun jeu pour le moment.");
+        return;
+      }
+
+      const cartes = donnees.jeux.map((jeu) => {
+        if (!jeu.titre || !jeu.description || !jeu.url) {
+          throw new Error("Un jeu ne contient pas toutes les informations requises.");
+        }
+
+        const url = new URL(jeu.url);
+        if (url.protocol !== "https:") {
+          throw new Error("Les liens des jeux doivent utiliser HTTPS.");
+        }
+
         const carte = document.createElement("article");
         carte.className = "game";
 
@@ -122,15 +174,22 @@
         description.textContent = jeu.description;
 
         const lien = document.createElement("a");
-        lien.href = jeu.url;
+        lien.href = url.href;
         lien.target = "_blank";
         lien.rel = "noopener noreferrer";
         lien.textContent = "Jouer";
 
         carte.append(titre, description, lien);
-        liste.append(carte);
-      }
+        return carte;
+      });
+
+      liste.replaceChildren(...cartes);
     }
+
+    chargerJeux().catch((erreur) => {
+      console.error("Échec du chargement des jeux :", erreur);
+      afficherMessage("Les jeux n’ont pas pu être chargés. Réessaie plus tard.");
+    });
   </script>
 </body>
 </html>
