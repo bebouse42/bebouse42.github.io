@@ -502,8 +502,10 @@ function updatePlayer(){
 
  if(forward)dz-=1;
  if(backward)dz+=1;
- if(left)dx-=1;
- if(right)dx+=1;
+
+ // CORRECTION : inversion du déplacement gauche/droite.
+ if(left)dx+=1;
+ if(right)dx-=1;
 
  const moving=dx!==0||dz!==0;
 
