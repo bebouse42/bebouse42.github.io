@@ -379,7 +379,6 @@ function collidesAt(x,z){
   object.updateMatrixWorld(true);
   box.setFromObject(object);
 
-  // Ignore les objets situés entièrement sous les pieds.
   if(box.max.y<=0 || box.min.y>=PLAYER_HEIGHT)continue;
 
   const closestX=Math.max(box.min.x,Math.min(x,box.max.x));
@@ -400,7 +399,6 @@ function movePlayer(dx,dz){
  const nextX=player.position.x+dx;
  const nextZ=player.position.z+dz;
 
- // Vérification séparée : permet de longer les murs.
  if(!collidesAt(nextX,player.position.z)){
   player.position.x=nextX;
  }
@@ -503,9 +501,9 @@ function updatePlayer(){
  if(forward)dz-=1;
  if(backward)dz+=1;
 
- // CORRECTION : inversion du déplacement gauche/droite.
- if(left)dx+=1;
- if(right)dx-=1;
+ // Gauche et droite corrigées.
+ if(left)dx-=1;
+ if(right)dx+=1;
 
  const moving=dx!==0||dz!==0;
 
@@ -514,7 +512,6 @@ function updatePlayer(){
   dx/=length;
   dz/=length;
 
-  // Direction relative à la caméra en première personne.
   const cos=Math.cos(playerYaw);
   const sin=Math.sin(playerYaw);
 
