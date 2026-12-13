@@ -13,7 +13,7 @@
       "titre": "Fortnite",
       "image": "./images/fortnite.webp",
       "alt": "Image de Fortnite",
-      "description": "Découvre Fortnite !",
+      "description": "Fortnite est un jeu vidéo multijoueur où tu peux affronter d'autres joueurs, construire des structures et explorer différents univers. Joue en solo ou avec tes amis pour tenter de remporter la victoire !",
       "plateformes": {
         "switch": "https://www.fortnite.com/",
         "ordinateur": "https://www.fortnite.com/",
