@@ -1,5 +1,4 @@
 
-
 <!doctype html>
 <html lang="fr">
 <head>
@@ -504,15 +503,25 @@
     });
 
     /* Affichage sécurisé de la réponse reçue */
+    let rechercheEnCours = null;
+
     window.recevoirReponse = function(data) {
-      boutonConsulter.disabled = false;
-      resultatConsultation.replaceChildren();
+      if (!rechercheEnCours) return;
+
+      const recherche = rechercheEnCours;
+      rechercheEnCours = null;
+
+      window.clearTimeout(recherche.delai);
+      recherche.bouton.disabled = false;
+      recherche.script.remove();
+
+      const resultat = recherche.resultat;
+      resultat.replaceChildren();
 
       if (!data || !data.ok) {
-        resultatConsultation.textContent =
-          data && data.erreur
-            ? data.erreur
-            : "Impossible de trouver cette question.";
+        resultat.textContent = data && data.erreur
+          ? data.erreur
+          : "Impossible de trouver cette question.";
         return;
       }
 
@@ -522,21 +531,20 @@
       const texteQuestion = document.createElement("p");
       texteQuestion.textContent = data.question || "";
 
-      resultatConsultation.append(titreQuestion, texteQuestion);
-
       const titreReponse = document.createElement("h3");
       titreReponse.textContent = "Ta réponse";
 
       const texteReponse = document.createElement("p");
+      texteReponse.textContent = data.reponse
+        ? data.reponse
+        : "Ta question a bien été reçue, mais la réponse est encore en attente. Reviens consulter cette page plus tard.";
 
-      if (data.reponse) {
-        texteReponse.textContent = data.reponse;
-      } else {
-        texteReponse.textContent =
-          "Ta question a bien été reçue, mais la réponse est encore en attente. Reviens consulter cette page plus tard.";
-      }
-
-      resultatConsultation.append(titreReponse, texteReponse);
+      resultat.append(
+        titreQuestion,
+        texteQuestion,
+        titreReponse,
+        texteReponse
+      );
     };
 
     /* Recherche d'une réponse avec le code secret */
@@ -551,53 +559,41 @@
         return;
       }
 
+      if (rechercheEnCours) return;
+
       boutonConsulter.disabled = true;
       resultatConsultation.textContent = "Recherche de ta réponse…";
-
-      // Supprime une ancienne recherche si nécessaire
-      const ancienScript = document.getElementById("script-consultation");
-      if (ancienScript) ancienScript.remove();
-
-      let termine = false;
 
       const script = document.createElement("script");
       script.id = "script-consultation";
 
-      const delai = window.setTimeout(function() {
-        if (termine) return;
+      const recherche = {
+        script: script,
+        bouton: boutonConsulter,
+        resultat: resultatConsultation,
+        delai: null
+      };
 
-        termine = true;
+      rechercheEnCours = recherche;
+
+      recherche.delai = window.setTimeout(function() {
+        if (rechercheEnCours !== recherche) return;
+
+        rechercheEnCours = null;
         boutonConsulter.disabled = false;
         resultatConsultation.textContent =
           "Le service met trop de temps à répondre. Réessaie dans quelques instants.";
         script.remove();
       }, 15000);
 
-      script.onload = function() {
-        // Si le serveur n'a pas appelé recevoirReponse
-        // le délai affichera un message d'erreur.
-      };
-
       script.onerror = function() {
-        if (termine) return;
+        if (rechercheEnCours !== recherche) return;
 
-        termine = true;
-        window.clearTimeout(delai);
+        rechercheEnCours = null;
+        window.clearTimeout(recherche.delai);
         boutonConsulter.disabled = false;
         resultatConsultation.textContent =
           "Impossible de contacter le service. Réessaie plus tard.";
-        script.remove();
-      };
-
-      // Le serveur appelle cette fonction avec le résultat
-      const ancienneFonction = window.recevoirReponse;
-
-      window.recevoirReponse = function(data) {
-        if (termine) return;
-
-        termine = true;
-        window.clearTimeout(delai);
-        ancienneFonction(data);
         script.remove();
       };
 
