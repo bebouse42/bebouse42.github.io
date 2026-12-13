@@ -130,7 +130,7 @@ scene.add(light);
 scene.add(new THREE.GridHelper(30,30,0x8068ad,0x3a3150));
 
 const transform=new TransformControls(camera,renderer.domElement);
-scene.add(transform.getHelper());
+scene.add(transform);
 transform.addEventListener("dragging-changed",e=>orbit.enabled=!e.value);
 
 const objects=[];
