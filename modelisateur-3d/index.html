@@ -27,7 +27,7 @@ label{display:block;margin:12px 0 5px;font-size:13px}
 input{width:100%;padding:8px;border-radius:7px;background:#100c19;color:white;border:1px solid #76569b}
 input[type=color]{height:38px;padding:3px}
 select{width:100%;padding:10px}
-#viewport{height:calc(100vh - 100px);min-height:450px;border:1px solid #49365f;border-radius:12px;overflow:hidden;position:relative;touch-action:none}
+#viewport{height:calc(100vh - 100px);min-height:450px;border:1px solid #49365f;border-radius:12px;overflow:hidden;position:relative}
 canvas{width:100%;height:100%;display:block;touch-action:none}
 #status{position:absolute;bottom:10px;left:10px;background:#211832;padding:8px;border-radius:7px;font-size:12px;max-width:90%;pointer-events:none;z-index:2}
 #objectList{display:grid;gap:6px;max-height:230px;overflow:auto}
@@ -39,37 +39,49 @@ canvas{width:100%;height:100%;display:block;touch-action:none}
 .touch-left,.touch-right{position:absolute;bottom:20px;pointer-events:auto;touch-action:none}
 .touch-left{left:15px}
 .touch-right{right:15px;display:flex;align-items:flex-end;gap:12px}
-.joystick{
- width:125px;height:125px;border-radius:50%;
- background:#ffffff20;border:2px solid #d8baff88;
- position:relative;touch-action:none;user-select:none;
-}
-.joystick-knob{
- width:48px;height:48px;border-radius:50%;
- background:#b78be8;border:2px solid white;
- position:absolute;left:50%;top:50%;
- transform:translate(-50%,-50%);
- pointer-events:none;
-}
+.joystick{width:125px;height:125px;border-radius:50%;background:#ffffff20;border:2px solid #d8baff88;position:relative;touch-action:none;user-select:none}
+.joystick-knob{width:48px;height:48px;border-radius:50%;background:#b78be8;border:2px solid white;position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);pointer-events:none}
 .touch-pad{display:grid;grid-template-columns:repeat(3,48px);grid-template-rows:repeat(2,48px);gap:5px;touch-action:none}
 .touch-pad button{padding:0;font-size:20px;background:#382650dd;touch-action:none;user-select:none}
 .touch-pad .up{grid-column:2;grid-row:1}
 .touch-pad .left{grid-column:1;grid-row:2}
 .touch-pad .down{grid-column:2;grid-row:2}
 .touch-pad .right{grid-column:3;grid-row:2}
-.touch-action{
- min-width:70px;min-height:65px;border-radius:50%;
- background:#7548a5e8;border:2px solid #e4ceff;
- font-weight:bold;font-size:13px;touch-action:none;user-select:none;
-}
-.touch-settings{
- position:absolute;top:12px;right:12px;width:150px;
- background:#211832eF;border:1px solid #76569b;
- border-radius:10px;padding:8px;pointer-events:auto;
-}
+.touch-action{min-width:70px;min-height:65px;border-radius:50%;background:#7548a5e8;border:2px solid #e4ceff;font-weight:bold;font-size:13px;touch-action:none;user-select:none}
+.touch-settings{position:absolute;top:12px;right:12px;width:150px;background:#211832eF;border:1px solid #76569b;border-radius:10px;padding:8px;pointer-events:auto}
 .touch-settings label{margin:0 0 5px;font-size:11px}
 .touch-settings select{font-size:12px;padding:6px}
 #touchControls button:active{background:#9868c9}
+
+/* GUIDE DE PREMIÈRE UTILISATION */
+#tutorial{
+ position:fixed;
+ inset:0;
+ z-index:20;
+ display:none;
+ align-items:center;
+ justify-content:center;
+ padding:16px;
+ background:#080510dd;
+}
+#tutorial.visible{display:flex}
+.tutorial-card{
+ width:min(440px,100%);
+ background:#211832;
+ border:1px solid #9868c9;
+ border-radius:16px;
+ padding:22px;
+ box-shadow:0 15px 50px #0009;
+}
+.tutorial-card h2{font-size:21px;margin:12px 0}
+.tutorial-card p{color:#d8cce8;line-height:1.6;font-size:14px}
+#tutorialStep{font-size:12px;color:#c5a5ed}
+.tutorial-actions{display:flex;flex-wrap:wrap;gap:8px;margin-top:18px}
+.tutorial-actions button{flex:1}
+#tutorialProgress{height:6px;background:#49365f;border-radius:10px;overflow:hidden;margin:14px 0}
+#tutorialBar{height:100%;width:20%;background:#b78be8;transition:width .2s}
+#helpButton{white-space:nowrap}
+
 @media(max-width:850px){
  main{grid-template-columns:1fr}
  #viewport{grid-row:1;height:58vh;min-height:320px;max-height:650px}
@@ -92,6 +104,7 @@ canvas{width:100%;height:100%;display:block;touch-action:none}
  .touch-action{min-width:62px;min-height:62px}
  .touch-settings{top:8px;right:8px;width:135px}
  #status{font-size:11px;bottom:7px;left:7px}
+ .tutorial-card{padding:18px}
 }
 @media(hover:none) and (pointer:coarse){
  button{touch-action:manipulation}
@@ -102,7 +115,10 @@ canvas{width:100%;height:100%;display:block;touch-action:none}
 <body>
 <header>
 <h1>🧊 Modélisateur 3D</h1>
+<div style="display:flex;gap:8px;align-items:center">
+<button id="helpButton">❔ Astuces</button>
 <a href="../index.html">← Accueil</a>
+</div>
 </header>
 
 <main>
@@ -147,13 +163,11 @@ canvas{width:100%;height:100%;display:block;touch-action:none}
       <option value="arrows">Flèches</option>
     </select>
   </div>
-
   <div class="touch-left" id="joystickArea">
     <div class="joystick" id="joystick">
       <div class="joystick-knob" id="joystickKnob"></div>
     </div>
   </div>
-
   <div class="touch-left" id="arrowsArea" style="display:none">
     <div class="touch-pad">
       <button class="up" data-key="z">▲</button>
@@ -162,7 +176,6 @@ canvas{width:100%;height:100%;display:block;touch-action:none}
       <button class="right" data-key="d">▶</button>
     </div>
   </div>
-
   <div class="touch-right">
     <button class="touch-action" id="jumpButton">SAUTER</button>
   </div>
@@ -189,6 +202,21 @@ canvas{width:100%;height:100%;display:block;touch-action:none}
 <p class="hint">Sur téléphone : glisse ton doigt dans la scène pour orienter la vue en première personne.</p>
 </section>
 </main>
+
+<!-- FENÊTRE DU TUTORIEL -->
+<div id="tutorial" role="dialog" aria-modal="true" aria-labelledby="tutorialTitle">
+ <div class="tutorial-card">
+  <div id="tutorialStep">Étape 1 sur 5</div>
+  <div id="tutorialProgress"><div id="tutorialBar"></div></div>
+  <h2 id="tutorialTitle">Bienvenue ! 🧊</h2>
+  <p id="tutorialText"></p>
+  <div class="tutorial-actions">
+   <button id="tutorialPrevious">← Retour</button>
+   <button id="tutorialNext">Suivant →</button>
+   <button id="tutorialSkip">Passer</button>
+  </div>
+ </div>
+</div>
 
 <script type="importmap">
 {
@@ -247,32 +275,25 @@ let selected=null;
 let number=1;
 
 /* PERSONNAGE ET MODE JEU */
-
 let player=null;
 let gameRunning=false;
 let firstPerson=false;
-
 let leftLeg=null;
 let rightLeg=null;
 let leftArm=null;
 let rightArm=null;
-
 const pressedKeys={};
-
 let savedCameraPosition=null;
 let savedTarget=null;
-
 let playerYaw=0;
 let playerPitch=0;
 let playerVelocityY=0;
 let playerGrounded=true;
-
 const PLAYER_RADIUS=.38;
 const PLAYER_HEIGHT=2.9;
 const PLAYER_EYE_HEIGHT=2.35;
 const GRAVITY=18;
 const JUMP_POWER=7;
-
 let joystickPointer=null;
 let joystickX=0;
 let joystickY=0;
@@ -400,7 +421,6 @@ window.addEventListener("blur",()=>{
 });
 
 /* CONSTRUCTION DU PERSONNAGE */
-
 function createPlayer(){
  if(player){
   scene.remove(player);
@@ -413,7 +433,6 @@ function createPlayer(){
  }
 
  player=new THREE.Group();
-
  const skin=new THREE.MeshStandardMaterial({color:"#f0bd91"});
  const clothes=new THREE.MeshStandardMaterial({color:"#7548bd"});
  const pants=new THREE.MeshStandardMaterial({color:"#303b75"});
@@ -431,11 +450,7 @@ function createPlayer(){
 
  part(new THREE.BoxGeometry(.9,1.2,.45),clothes,0,1.65,0);
  part(new THREE.SphereGeometry(.38,24,24),skin,0,2.55,0);
-
- part(
-  new THREE.SphereGeometry(.39,24,16,0,Math.PI*2,0,Math.PI/2),
-  hair,0,2.7,0
- );
+ part(new THREE.SphereGeometry(.39,24,16,0,Math.PI*2,0,Math.PI/2),hair,0,2.7,0);
 
  leftArm=new THREE.Group();
  leftArm.position.set(-.55,2.1,0);
@@ -487,64 +502,45 @@ function createPlayer(){
 }
 
 /* COLLISIONS */
-
 function collidesAt(x,z){
  const box=new THREE.Box3();
-
  for(const object of objects){
   object.updateMatrixWorld(true);
   box.setFromObject(object);
-
   if(box.max.y<=0 || box.min.y>=PLAYER_HEIGHT)continue;
-
   const closestX=Math.max(box.min.x,Math.min(x,box.max.x));
   const closestZ=Math.max(box.min.z,Math.min(z,box.max.z));
-
   const dx=x-closestX;
   const dz=z-closestZ;
-
-  if(dx*dx+dz*dz<PLAYER_RADIUS*PLAYER_RADIUS){
-   return true;
-  }
+  if(dx*dx+dz*dz<PLAYER_RADIUS*PLAYER_RADIUS)return true;
  }
-
  return false;
 }
 
 function movePlayer(dx,dz){
  const nextX=player.position.x+dx;
  const nextZ=player.position.z+dz;
-
- if(!collidesAt(nextX,player.position.z)){
-  player.position.x=nextX;
- }
-
- if(!collidesAt(player.position.x,nextZ)){
-  player.position.z=nextZ;
- }
+ if(!collidesAt(nextX,player.position.z))player.position.x=nextX;
+ if(!collidesAt(player.position.x,nextZ))player.position.z=nextZ;
 }
 
 /* SAUT */
-
 function jump(){
  if(!gameRunning||!player||!playerGrounded)return;
  playerVelocityY=JUMP_POWER;
  playerGrounded=false;
 }
-
 jumpButton.addEventListener("pointerdown",e=>{
  e.preventDefault();
  jump();
 });
 
 /* COMMANDES TACTILES */
-
 function setTouchMode(){
  const joystickMode=touchMode.value==="joystick";
  document.querySelector("#joystickArea").style.display=joystickMode?"block":"none";
  document.querySelector("#arrowsArea").style.display=joystickMode?"none":"block";
 }
-
 touchMode.addEventListener("change",setTouchMode);
 
 function resetJoystick(){
@@ -563,15 +559,9 @@ function updateJoystick(e){
  let y=e.clientY-centerY;
  const max=rect.width*.34;
  const length=Math.hypot(x,y);
-
- if(length>max){
-  x=x/length*max;
-  y=y/length*max;
- }
-
+ if(length>max){x=x/length*max;y=y/length*max;}
  joystickX=x/max;
  joystickY=y/max;
-
  joystickKnob.style.left=`calc(50% + ${x}px)`;
  joystickKnob.style.top=`calc(50% + ${y}px)`;
 }
@@ -583,12 +573,10 @@ joystick.addEventListener("pointerdown",e=>{
  joystick.setPointerCapture(e.pointerId);
  updateJoystick(e);
 });
-
 joystick.addEventListener("pointermove",e=>{
  if(e.pointerId!==joystickPointer)return;
  updateJoystick(e);
 });
-
 joystick.addEventListener("pointerup",e=>{
  if(e.pointerId===joystickPointer)resetJoystick();
 });
@@ -597,31 +585,23 @@ joystick.addEventListener("lostpointercapture",resetJoystick);
 
 document.querySelectorAll(".touch-pad button").forEach(button=>{
  const key=button.dataset.key;
-
  button.addEventListener("pointerdown",e=>{
   if(!gameRunning)return;
   e.preventDefault();
   button.setPointerCapture(e.pointerId);
   pressedKeys[key]=true;
  });
-
- function release(){
-  pressedKeys[key]=false;
- }
+ function release(){pressedKeys[key]=false;}
  button.addEventListener("pointerup",release);
  button.addEventListener("pointercancel",release);
  button.addEventListener("lostpointercapture",release);
 });
 
 /* PREMIÈRE PERSONNE */
-
 function toggleView(){
  if(!gameRunning)return;
-
  firstPerson=!firstPerson;
-
  const button=document.querySelector("#viewMode");
-
  if(firstPerson){
   button.textContent="👁 Vue troisième personne";
   status.textContent="Première personne : glisse ton doigt ou utilise la souris pour regarder.";
@@ -633,41 +613,33 @@ function toggleView(){
 }
 
 canvas.addEventListener("click",()=>{
- if(gameRunning&&firstPerson&&!("ontouchstart" in window)){
-  canvas.requestPointerLock?.();
- }
+ if(gameRunning&&firstPerson&&!("ontouchstart" in window))canvas.requestPointerLock?.();
 });
 
 document.addEventListener("mousemove",e=>{
  if(!gameRunning||!firstPerson||document.pointerLockElement!==canvas)return;
-
  playerYaw-=e.movementX*.002;
  playerPitch-=e.movementY*.002;
  playerPitch=Math.max(-1.35,Math.min(1.35,playerPitch));
 });
 
-/* ROTATION DE CAMÉRA AU DOIGT EN PREMIÈRE PERSONNE */
-
+/* ROTATION DE CAMÉRA AU DOIGT */
 canvas.addEventListener("pointerdown",e=>{
  if(!gameRunning||!firstPerson||e.pointerType==="mouse")return;
  cameraTouchId=e.pointerId;
  lastTouchX=e.clientX;
  lastTouchY=e.clientY;
 });
-
 canvas.addEventListener("pointermove",e=>{
  if(e.pointerId!==cameraTouchId||!gameRunning||!firstPerson)return;
-
  const dx=e.clientX-lastTouchX;
  const dy=e.clientY-lastTouchY;
  lastTouchX=e.clientX;
  lastTouchY=e.clientY;
-
  playerYaw-=dx*.004;
  playerPitch-=dy*.004;
  playerPitch=Math.max(-1.35,Math.min(1.35,playerPitch));
 });
-
 function stopCameraTouch(e){
  if(e.pointerId===cameraTouchId)cameraTouchId=null;
 }
@@ -675,31 +647,24 @@ canvas.addEventListener("pointerup",stopCameraTouch);
 canvas.addEventListener("pointercancel",stopCameraTouch);
 
 /* MODE JEU */
-
 function startGame(){
  if(!player)createPlayer();
-
  savedCameraPosition=camera.position.clone();
  savedTarget=orbit.target.clone();
-
  gameRunning=true;
  firstPerson=false;
  playerYaw=player.rotation.y;
  playerPitch=0;
  playerVelocityY=0;
  playerGrounded=true;
-
  transform.detach();
  orbit.enabled=false;
-
  document.querySelector("#playGame").style.display="none";
  document.querySelector("#stopGame").style.display="block";
  document.querySelector("#viewMode").style.display="block";
  document.querySelector("#viewMode").textContent="👁 Vue première personne";
-
  touchControls.classList.add("visible");
  setTouchMode();
-
  status.textContent="Mode jeu : clavier, joystick ou flèches tactiles.";
 }
 
@@ -708,29 +673,23 @@ function stopGame(){
  firstPerson=false;
  document.exitPointerLock?.();
  orbit.enabled=true;
-
  if(savedCameraPosition){
   camera.position.copy(savedCameraPosition);
   orbit.target.copy(savedTarget);
   orbit.update();
  }
-
  Object.keys(pressedKeys).forEach(key=>pressedKeys[key]=false);
  resetJoystick();
  cameraTouchId=null;
-
  touchControls.classList.remove("visible");
-
  document.querySelector("#playGame").style.display="block";
  document.querySelector("#stopGame").style.display="none";
  document.querySelector("#viewMode").style.display="none";
-
  status.textContent="Mode création.";
 }
 
 function updatePlayer(delta){
  if(!gameRunning||!player)return;
-
  let forward=pressedKeys["z"]||pressedKeys["arrowup"];
  let backward=pressedKeys["s"]||pressedKeys["arrowdown"];
  let left=pressedKeys["q"]||pressedKeys["arrowleft"];
@@ -741,42 +700,32 @@ function updatePlayer(delta){
   backward=backward||joystickY>.2;
   left=left||joystickX<-.2;
   right=right||joystickX>.2;
- }else{
-  // Les flèches tactiles utilisent les mêmes touches que ZQSD.
  }
 
  let dx=0;
  let dz=0;
-
  if(forward)dz-=1;
  if(backward)dz+=1;
  if(left)dx-=1;
  if(right)dx+=1;
-
  const moving=dx!==0||dz!==0;
 
  if(moving){
   const length=Math.hypot(dx,dz);
   dx/=length;
   dz/=length;
-
   const cos=Math.cos(playerYaw);
   const sin=Math.sin(playerYaw);
-
   const worldX=dx*cos+dz*sin;
   const worldZ=-dx*sin+dz*cos;
-
   const speed=4.5*delta;
   movePlayer(worldX*speed,worldZ*speed);
-
   player.rotation.y=playerYaw+Math.atan2(dx,-dz);
  }
 
- // Gravité et saut.
  if(!playerGrounded){
   playerVelocityY-=GRAVITY*delta;
   player.position.y+=playerVelocityY*delta;
-
   if(player.position.y<=0){
    player.position.y=0;
    playerVelocityY=0;
@@ -785,7 +734,6 @@ function updatePlayer(delta){
  }
 
  const time=performance.now()*.012;
-
  if(moving){
   leftLeg.rotation.x=Math.sin(time)*.65;
   rightLeg.rotation.x=-Math.sin(time)*.65;
@@ -804,24 +752,13 @@ function updatePlayer(delta){
    Math.sin(playerPitch),
    -Math.cos(playerYaw)*Math.cos(playerPitch)
   );
-
-  camera.position.set(
-   player.position.x,
-   player.position.y+PLAYER_EYE_HEIGHT,
-   player.position.z
-  );
-
+  camera.position.set(player.position.x,player.position.y+PLAYER_EYE_HEIGHT,player.position.z);
   camera.lookAt(camera.position.clone().add(direction));
  }else{
   const cameraOffset=new THREE.Vector3(0,4,7);
   const wantedPosition=player.position.clone().add(cameraOffset);
-
   camera.position.lerp(wantedPosition,.08);
-  camera.lookAt(
-   player.position.x,
-   player.position.y+1.5,
-   player.position.z
-  );
+  camera.lookAt(player.position.x,player.position.y+1.5,player.position.z);
  }
 }
 
@@ -831,7 +768,6 @@ document.querySelector("#stopGame").onclick=stopGame;
 document.querySelector("#viewMode").onclick=toggleView;
 
 /* SAUVEGARDE ET OUVERTURE */
-
 function projectData(){
  return {
   version:1,
@@ -860,28 +796,23 @@ document.querySelector("#save").onclick=()=>{
  download(blob,"mon-projet-3d.json");
  status.textContent="Projet sauvegardé !";
 };
-
 document.querySelector("#open").onclick=()=>document.querySelector("#file").click();
 
 document.querySelector("#file").onchange=async e=>{
  const file=e.target.files[0];
  if(!file)return;
-
  try{
   const data=JSON.parse(await file.text());
   if(!Array.isArray(data.objects))throw new Error("Fichier invalide");
-
   objects.slice().forEach(m=>{
    scene.remove(m);
    m.geometry.dispose();
    m.material.dispose();
   });
-
   objects.length=0;
   transform.detach();
   selected=null;
   number=1;
-
   data.objects.forEach(item=>{
    const type=["cube","sphere","cylinder","ground"].includes(item.kind)?item.kind:"cube";
    const mesh=new THREE.Mesh(
@@ -899,7 +830,6 @@ document.querySelector("#file").onchange=async e=>{
    objects.push(mesh);
    number++;
   });
-
   select(null);
   status.textContent="Projet ouvert !";
  }catch(err){
@@ -909,37 +839,118 @@ document.querySelector("#file").onchange=async e=>{
 };
 
 /* EXPORT GLB */
-
 document.querySelector("#export").onclick=()=>{
  const group=new THREE.Group();
  objects.forEach(m=>group.add(m.clone()));
-
  new GLTFExporter().parse(group,result=>{
-  download(
-   new Blob([result],{type:"model/gltf-binary"}),
-   "modele-3d.glb"
-  );
+  download(new Blob([result],{type:"model/gltf-binary"}),"modele-3d.glb");
   status.textContent="Modèle exporté !";
  },err=>alert("Erreur d'export : "+err.message),{binary:true});
 };
 
-/* BOUCLE PRINCIPALE */
+/* TUTORIEL DE PREMIÈRE UTILISATION */
+const tutorial=document.querySelector("#tutorial");
+const tutorialTitle=document.querySelector("#tutorialTitle");
+const tutorialText=document.querySelector("#tutorialText");
+const tutorialStep=document.querySelector("#tutorialStep");
+const tutorialBar=document.querySelector("#tutorialBar");
+const tutorialPrevious=document.querySelector("#tutorialPrevious");
+const tutorialNext=document.querySelector("#tutorialNext");
+const tutorialSkip=document.querySelector("#tutorialSkip");
 
+const tutorialPages=[
+ {
+  title:"Bienvenue dans le modélisateur 3D ! 🧊",
+  text:"Tu peux créer tes propres objets en trois dimensions, construire des décors et même tester ton propre petit jeu. Ce guide va te montrer comment commencer."
+ },
+ {
+  title:"1. Ajouter des objets 🧱",
+  text:"Dans le panneau de gauche, clique sur Cube, Sphère ou Cylindre pour ajouter un objet dans ta scène. Tu peux aussi ajouter un sol pour construire ton décor."
+ },
+ {
+  title:"2. Modifier tes objets 🛠️",
+  text:"Clique sur un objet pour le sélectionner. Utilise Déplacer, Tourner ou Redimensionner, puis manipule les poignées colorées dans la scène. Dans Propriétés, tu peux changer son nom et sa couleur."
+ },
+ {
+  title:"3. Construire ton jeu 🎮",
+  text:"Clique sur « Créer mon personnage 3D », puis sur « Tester le jeu ». Utilise ZQSD ou les flèches du clavier pour te déplacer. Sur téléphone, utilise le joystick ou les flèches tactiles. Tu peux aussi sauter."
+ },
+ {
+  title:"4. Sauvegarder ton travail 💾",
+  text:"Le bouton « Sauvegarder le projet » crée un fichier que tu pourras rouvrir plus tard avec « Ouvrir un projet ». L'export GLB permet d'utiliser ton modèle dans d'autres logiciels 3D. C'est parti !"
+ }
+];
+
+let tutorialIndex=0;
+
+function updateTutorial(){
+ const page=tutorialPages[tutorialIndex];
+ const total=tutorialPages.length;
+ tutorialTitle.textContent=page.title;
+ tutorialText.textContent=page.text;
+ tutorialStep.textContent=`Étape ${tutorialIndex+1} sur ${total}`;
+ tutorialBar.style.width=((tutorialIndex+1)/total*100)+"%";
+ tutorialPrevious.disabled=tutorialIndex===0;
+ tutorialNext.textContent=tutorialIndex===total-1?"Terminer ✓":"Suivant →";
+ tutorialSkip.textContent=tutorialIndex===total-1?"Fermer":"Passer";
+}
+
+function showTutorial(){
+ tutorialIndex=0;
+ updateTutorial();
+ tutorial.classList.add("visible");
+}
+
+function closeTutorial(){
+ tutorial.classList.remove("visible");
+ try{
+  localStorage.setItem("modeleur3d_tutoriel_vu","oui");
+ }catch(error){}
+}
+
+tutorialNext.addEventListener("click",()=>{
+ if(tutorialIndex<tutorialPages.length-1){
+  tutorialIndex++;
+  updateTutorial();
+ }else{
+  closeTutorial();
+ }
+});
+
+tutorialPrevious.addEventListener("click",()=>{
+ if(tutorialIndex>0){
+  tutorialIndex--;
+  updateTutorial();
+ }
+});
+
+tutorialSkip.addEventListener("click",closeTutorial);
+document.querySelector("#helpButton").addEventListener("click",showTutorial);
+tutorial.addEventListener("click",e=>{
+ if(e.target===tutorial)closeTutorial();
+});
+
+try{
+ if(localStorage.getItem("modeleur3d_tutoriel_vu")!=="oui"){
+  showTutorial();
+ }
+}catch(error){
+ showTutorial();
+}
+
+/* BOUCLE PRINCIPALE */
 let previousTime=performance.now();
 
 function animate(){
  requestAnimationFrame(animate);
-
  const now=performance.now();
  const delta=Math.min((now-previousTime)/1000,.05);
  previousTime=now;
-
  if(gameRunning){
   updatePlayer(delta);
  }else{
   orbit.update();
  }
-
  renderer.render(scene,camera);
 }
 
