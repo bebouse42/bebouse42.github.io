@@ -1,4 +1,4 @@
-const ADRESSE_DESTINATAIRE = "auxence.bastin@gmail.com";
+const ADRESSE_DESTINATAIRE = "bebouse.programmation@gmail.com";
 
 function doPost(e) {
   const parametres = e && e.parameter ? e.parameter : {};
