@@ -26,7 +26,7 @@ input{width:100%;padding:8px;border-radius:7px;background:#100c19;color:white;bo
 input[type=color]{height:38px;padding:3px}
 #viewport{height:calc(100vh - 100px);min-height:450px;border:1px solid #49365f;border-radius:12px;overflow:hidden;position:relative}
 canvas{width:100%;height:100%;display:block}
-#status{position:absolute;bottom:10px;left:10px;background:#211832;padding:8px;border-radius:7px;font-size:12px;max-width:90%}
+#status{position:absolute;bottom:10px;left:10px;background:#211832;padding:8px;border-radius:7px;font-size:12px;max-width:90%;pointer-events:none}
 #objectList{display:grid;gap:6px;max-height:230px;overflow:auto}
 .object-item{text-align:left}
 .selected{background:#7548a5}
@@ -62,12 +62,13 @@ canvas{width:100%;height:100%;display:block}
 <h2 style="margin-top:22px">Mode jeu</h2>
 <button id="createPlayer" class="wide">＋ Créer mon personnage 3D</button>
 <button id="playGame" class="wide">▶ Tester le jeu</button>
+<button id="viewMode" class="wide" style="display:none">👁 Vue première personne</button>
 <button id="stopGame" class="wide" style="display:none">■ Arrêter le jeu</button>
 
 <h2 style="margin-top:22px">Objets</h2>
 <div id="objectList"></div>
 <p class="hint">Clique sur un objet pour le sélectionner. Utilise les poignées colorées pour le modifier.</p>
-<p class="hint">En mode jeu : Z, Q, S, D ou les flèches pour déplacer le personnage. Échap pour arrêter.</p>
+<p class="hint">En mode jeu : ZQSD ou les flèches pour bouger. En première personne, clique dans la scène pour regarder avec la souris. Échap pour arrêter.</p>
 </section>
 
 <section id="viewport">
@@ -136,7 +137,6 @@ scene.add(light);
 
 scene.add(new THREE.GridHelper(30,30,0x8068ad,0x3a3150));
 
-/* CORRECTION ICI */
 const transform=new TransformControls(camera,renderer.domElement);
 scene.add(transform);
 transform.addEventListener("dragging-changed",e=>orbit.enabled=!e.value);
@@ -149,13 +149,24 @@ let number=1;
 
 let player=null;
 let gameRunning=false;
+let firstPerson=false;
+
 let leftLeg=null;
 let rightLeg=null;
 let leftArm=null;
 let rightArm=null;
+
 const pressedKeys={};
+
 let savedCameraPosition=null;
 let savedTarget=null;
+
+let playerYaw=0;
+let playerPitch=0;
+
+const PLAYER_RADIUS=.38;
+const PLAYER_HEIGHT=2.9;
+const PLAYER_EYE_HEIGHT=2.35;
 
 function resize(){
  const w=viewport.clientWidth;
@@ -353,9 +364,87 @@ function createPlayer(){
  rightLeg.add(rs);
 
  player.position.set(0,0,3);
+ playerYaw=0;
+ player.rotation.y=playerYaw;
  scene.add(player);
  status.textContent="Personnage 3D créé !";
 }
+
+/* COLLISIONS */
+
+function collidesAt(x,z){
+ const box=new THREE.Box3();
+
+ for(const object of objects){
+  object.updateMatrixWorld(true);
+  box.setFromObject(object);
+
+  // Ignore les objets situés entièrement sous les pieds.
+  if(box.max.y<=0 || box.min.y>=PLAYER_HEIGHT)continue;
+
+  const closestX=Math.max(box.min.x,Math.min(x,box.max.x));
+  const closestZ=Math.max(box.min.z,Math.min(z,box.max.z));
+
+  const dx=x-closestX;
+  const dz=z-closestZ;
+
+  if(dx*dx+dz*dz<PLAYER_RADIUS*PLAYER_RADIUS){
+   return true;
+  }
+ }
+
+ return false;
+}
+
+function movePlayer(dx,dz){
+ const nextX=player.position.x+dx;
+ const nextZ=player.position.z+dz;
+
+ // Vérification séparée : permet de longer les murs.
+ if(!collidesAt(nextX,player.position.z)){
+  player.position.x=nextX;
+ }
+
+ if(!collidesAt(player.position.x,nextZ)){
+  player.position.z=nextZ;
+ }
+}
+
+/* PREMIÈRE PERSONNE */
+
+function toggleView(){
+ if(!gameRunning)return;
+
+ firstPerson=!firstPerson;
+
+ const button=document.querySelector("#viewMode");
+
+ if(firstPerson){
+  button.textContent="👁 Vue troisième personne";
+  status.textContent="Première personne : clique dans la scène pour regarder avec la souris.";
+ }else{
+  document.exitPointerLock?.();
+  button.textContent="👁 Vue première personne";
+  status.textContent="Troisième personne activée.";
+ }
+}
+
+canvas.addEventListener("click",()=>{
+ if(gameRunning&&firstPerson){
+  canvas.requestPointerLock?.();
+ }
+});
+
+document.addEventListener("mousemove",e=>{
+ if(!gameRunning||!firstPerson||document.pointerLockElement!==canvas)return;
+
+ playerYaw-=e.movementX*.002;
+ playerPitch-=e.movementY*.002;
+
+ playerPitch=Math.max(-1.35,Math.min(1.35,playerPitch));
+});
+
+/* MODE JEU */
 
 function startGame(){
  if(!player)createPlayer();
@@ -364,17 +453,25 @@ function startGame(){
  savedTarget=orbit.target.clone();
 
  gameRunning=true;
+ firstPerson=false;
+ playerYaw=player.rotation.y;
+ playerPitch=0;
+
  transform.detach();
  orbit.enabled=false;
 
  document.querySelector("#playGame").style.display="none";
  document.querySelector("#stopGame").style.display="block";
+ document.querySelector("#viewMode").style.display="block";
+ document.querySelector("#viewMode").textContent="👁 Vue première personne";
 
- status.textContent="Mode jeu : Z Q S D pour bouger, Échap pour arrêter.";
+ status.textContent="Mode jeu : ZQSD ou flèches pour bouger.";
 }
 
 function stopGame(){
  gameRunning=false;
+ firstPerson=false;
+ document.exitPointerLock?.();
  orbit.enabled=true;
 
  if(savedCameraPosition){
@@ -387,6 +484,8 @@ function stopGame(){
 
  document.querySelector("#playGame").style.display="block";
  document.querySelector("#stopGame").style.display="none";
+ document.querySelector("#viewMode").style.display="none";
+
  status.textContent="Mode création.";
 }
 
@@ -413,9 +512,16 @@ function updatePlayer(){
   dx/=length;
   dz/=length;
 
-  player.position.x+=dx*.09;
-  player.position.z+=dz*.09;
-  player.rotation.y=Math.atan2(dx,dz);
+  // Direction relative à la caméra en première personne.
+  const cos=Math.cos(playerYaw);
+  const sin=Math.sin(playerYaw);
+
+  const worldX=dx*cos+dz*sin;
+  const worldZ=-dx*sin+dz*cos;
+
+  movePlayer(worldX*.09,worldZ*.09);
+
+  player.rotation.y=playerYaw+Math.atan2(dx,-dz);
  }
 
  const time=performance.now()*.012;
@@ -432,20 +538,37 @@ function updatePlayer(){
   rightArm.rotation.x=0;
  }
 
- const cameraOffset=new THREE.Vector3(0,4,7);
- const wantedPosition=player.position.clone().add(cameraOffset);
+ if(firstPerson){
+  const direction=new THREE.Vector3(
+   -Math.sin(playerYaw)*Math.cos(playerPitch),
+   Math.sin(playerPitch),
+   -Math.cos(playerYaw)*Math.cos(playerPitch)
+  );
 
- camera.position.lerp(wantedPosition,.08);
- camera.lookAt(
-  player.position.x,
-  player.position.y+1.5,
-  player.position.z
- );
+  camera.position.set(
+   player.position.x,
+   player.position.y+PLAYER_EYE_HEIGHT,
+   player.position.z
+  );
+
+  camera.lookAt(camera.position.clone().add(direction));
+ }else{
+  const cameraOffset=new THREE.Vector3(0,4,7);
+  const wantedPosition=player.position.clone().add(cameraOffset);
+
+  camera.position.lerp(wantedPosition,.08);
+  camera.lookAt(
+   player.position.x,
+   player.position.y+1.5,
+   player.position.z
+  );
+ }
 }
 
 document.querySelector("#createPlayer").onclick=createPlayer;
 document.querySelector("#playGame").onclick=startGame;
 document.querySelector("#stopGame").onclick=stopGame;
+document.querySelector("#viewMode").onclick=toggleView;
 
 /* SAUVEGARDE ET OUVERTURE */
 
