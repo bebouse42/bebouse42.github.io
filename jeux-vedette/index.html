@@ -1,4 +1,3 @@
-
 <!doctype html>
 <html lang="fr">
 <head>
@@ -200,6 +199,45 @@
       color: var(--background);
     }
 
+    /* Boutons des plateformes */
+
+    .platform-list {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 12px;
+      margin-top: 20px;
+    }
+
+    .platform-list button {
+      padding: 13px 15px;
+      border: 1px solid var(--line-strong);
+      border-radius: 11px;
+      background: var(--surface);
+      color: var(--text);
+      font: inherit;
+      font-weight: 700;
+      cursor: pointer;
+    }
+
+    .platform-list button:hover {
+      border-color: var(--violet);
+      background: var(--gradient);
+      color: var(--background);
+    }
+
+    .platform-list button:focus-visible,
+    .modal-actions button:focus-visible,
+    .modal-actions a:focus-visible {
+      outline: 3px solid var(--violet);
+      outline-offset: 3px;
+    }
+
+    @media (max-width: 480px) {
+      .platform-list {
+        grid-template-columns: 1fr;
+      }
+    }
+
     @media (max-width: 700px) {
       main {
         width: min(100% - 32px, 1160px);
@@ -295,6 +333,9 @@
     const boutonPartager = document.querySelector("#share-button");
     const boutonCommander = document.querySelector("#order-button");
 
+    const fenetrePlateforme = document.querySelector("#platform-dialog");
+    const boutonFermerPlateforme = document.querySelector("#platform-close");
+
     let jeuActuel = null;
 
     function actualiserLienAdmin() {
@@ -328,12 +369,12 @@
       descriptionFenetre.textContent =
         jeu.description || "Aucune description disponible.";
 
-      if (jeu.url) {
-        boutonCommander.href = jeu.url;
-        boutonCommander.hidden = false;
-      } else {
-        boutonCommander.hidden = true;
-      }
+      const plateformesDisponibles = jeu.plateformes &&
+        Object.values(jeu.plateformes).some(
+          (lien) => typeof lien === "string" && lien.trim()
+        );
+
+      boutonCommander.hidden = !plateformesDisponibles;
 
       fenetre.showModal();
     }
@@ -342,14 +383,68 @@
       fenetre.close();
     });
 
+    // Ouvrir le choix de plateforme avec le bouton Commander
+
+    boutonCommander.addEventListener("click", (event) => {
+      event.preventDefault();
+
+      if (!jeuActuel || !jeuActuel.plateformes) {
+        alert("Aucun lien de commande n'est disponible pour ce jeu.");
+        return;
+      }
+
+      fenetrePlateforme.showModal();
+    });
+
+    boutonFermerPlateforme.addEventListener("click", () => {
+      fenetrePlateforme.close();
+    });
+
+    // Chaque bouton ouvre le lien correspondant à la plateforme choisie
+
+    document.querySelectorAll("[data-platform]").forEach((bouton) => {
+      bouton.addEventListener("click", () => {
+        if (!jeuActuel) return;
+
+        const plateforme = bouton.dataset.platform;
+        const lien = jeuActuel.plateformes?.[plateforme];
+
+        if (typeof lien !== "string" || !lien.trim()) {
+          alert("Ce jeu n'a pas de lien disponible pour cette plateforme.");
+          return;
+        }
+
+        try {
+          const adresse = new URL(lien);
+
+          if (adresse.protocol !== "https:") {
+            throw new Error("Le lien doit utiliser HTTPS.");
+          }
+
+          window.open(adresse.href, "_blank", "noopener,noreferrer");
+          fenetrePlateforme.close();
+        } catch {
+          alert("Le lien de commande n'est pas valide.");
+        }
+      });
+    });
+
     // Fermer en cliquant à l'extérieur de la fenêtre
+
     fenetre.addEventListener("click", (event) => {
       if (event.target === fenetre) {
         fenetre.close();
       }
     });
 
+    fenetrePlateforme.addEventListener("click", (event) => {
+      if (event.target === fenetrePlateforme) {
+        fenetrePlateforme.close();
+      }
+    });
+
     // Partager le jeu
+
     boutonPartager.addEventListener("click", async () => {
       if (!jeuActuel) return;
 
@@ -457,7 +552,8 @@
       });
 
       liste.replaceChildren(...cartes);
-    });
+    }
+
     chargerJeux().catch((erreur) => {
       console.error("Échec du chargement des jeux :", erreur);
       afficherMessage(
@@ -467,26 +563,40 @@
   </script>
 
   <!-- Fenêtre de choix de plateforme -->
+
   <dialog class="game-dialog" id="platform-dialog">
     <div class="modal-content">
       <h2>Choisis ta plateforme</h2>
+
       <p class="modal-description">
         Sur quelle plateforme souhaites-tu jouer ?
       </p>
 
       <div class="platform-list">
-        <button data-platform="switch">Nintendo Switch</button>
-        <button data-platform="ordinateur">Ordinateur</button>
-        <button data-platform="xbox">Xbox</button>
-        <button data-platform="playstation">PlayStation</button>
+        <button type="button" data-platform="switch">
+          Nintendo Switch
+        </button>
+
+        <button type="button" data-platform="ordinateur">
+          Ordinateur
+        </button>
+
+        <button type="button" data-platform="xbox">
+          Xbox
+        </button>
+
+        <button type="button" data-platform="playstation">
+          PlayStation
+        </button>
       </div>
 
       <div class="modal-actions">
-        <button type="button" id="platform-close">Annuler</button>
+        <button type="button" id="platform-close">
+          Annuler
+        </button>
       </div>
     </div>
   </dialog>
 
 </body>
 </html>
-
