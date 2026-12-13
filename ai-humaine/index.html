@@ -1,4 +1,5 @@
 
+
 <!doctype html>
 <html lang="fr">
 <head>
@@ -163,6 +164,79 @@
       cursor: pointer;
     }
 
+    .consultation {
+      margin-top: 42px;
+      padding: 22px;
+      border: 1px solid var(--line-strong);
+      border-radius: 22px;
+      background: linear-gradient(145deg, var(--surface-raised), var(--surface));
+      box-shadow: 0 24px 60px -38px rgb(180 154 255 / 35%);
+    }
+
+    .consultation h2 {
+      margin-top: 0;
+    }
+
+    .consultation p {
+      color: var(--muted);
+    }
+
+    .consultation input {
+      width: 100%;
+      margin: 8px 0 12px;
+      padding: 14px;
+      border: 1px solid var(--line-strong);
+      border-radius: 12px;
+      outline: none;
+      background: var(--surface);
+      color: var(--text);
+      font: inherit;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+    }
+
+    .consultation input:focus {
+      border-color: var(--violet);
+      box-shadow: 0 0 0 3px rgb(180 154 255 / 18%);
+    }
+
+    .consult-button {
+      padding: 12px 18px;
+      border: 0;
+      border-radius: 12px;
+      background: var(--gradient);
+      color: var(--background);
+      font-weight: 800;
+      cursor: pointer;
+    }
+
+    .consult-button:disabled {
+      opacity: 0.5;
+      cursor: wait;
+    }
+
+    .consult-result {
+      margin-top: 18px;
+      padding: 14px;
+      border-radius: 12px;
+      background: rgb(180 154 255 / 8%);
+      overflow-wrap: anywhere;
+      white-space: pre-wrap;
+    }
+
+    .consult-result:empty {
+      display: none;
+    }
+
+    .consult-result h3 {
+      margin: 8px 0;
+      color: var(--text);
+    }
+
+    .consult-result p {
+      color: var(--text);
+    }
+
     footer {
       padding: 0 16px 24px;
       color: var(--faint);
@@ -185,6 +259,11 @@
     @media (max-width: 700px) {
       main {
         width: min(100% - 32px, 820px);
+      }
+
+      .composer {
+        gap: 8px;
+        padding: 12px;
       }
     }
   </style>
@@ -250,6 +329,41 @@
         ↑
       </button>
     </form>
+
+    <section class="consultation" aria-labelledby="consultation-title">
+      <h2 id="consultation-title">Consulter ma réponse</h2>
+      <p>
+        Tu as déjà posé une question ? Entre le code secret de 12 caractères
+        que tu as reçu pour retrouver ta réponse.
+      </p>
+
+      <form id="consultation-form">
+        <label class="visually-hidden" for="code-consultation">
+          Ton code secret
+        </label>
+
+        <input
+          id="code-consultation"
+          type="text"
+          maxlength="12"
+          minlength="12"
+          placeholder="TON CODE SECRET"
+          autocomplete="off"
+          required
+        >
+
+        <button class="consult-button" id="consult-button" type="submit">
+          Consulter ma réponse
+        </button>
+      </form>
+
+      <div
+        class="consult-result"
+        id="consult-result"
+        role="status"
+        aria-live="polite"
+      ></div>
+    </section>
   </main>
 
   <footer>
@@ -257,14 +371,21 @@
   </footer>
 
   <script>
-    const URL_ENVOI = "https://script.google.com/macros/s/AKfycbyosctuXJ8I5pypDo5z2a7MUSJu9hINZBmyG-w2LyG72cF5k8QzBSHkTPKDVj0_psngkg/exec";
+    const URL_SERVICE = "https://script.google.com/macros/s/AKfycbyosctuXJ8I5pypDo5z2a7MUSJu9hINZBmyG-w2LyG72cF5k8QzBSHkTPKDVj0_psngkg/exec";
 
+    /* Éléments du formulaire de question */
     const formulaire = document.getElementById("question-form");
     const champQuestion = document.getElementById("question");
     const champRobot = document.getElementById("website");
     const conversation = document.getElementById("conversation");
     const statutEnvoi = document.getElementById("send-status");
     const boutonEnvoi = document.getElementById("send-button");
+
+    /* Éléments de la consultation */
+    const formulaireConsultation = document.getElementById("consultation-form");
+    const champCode = document.getElementById("code-consultation");
+    const boutonConsulter = document.getElementById("consult-button");
+    const resultatConsultation = document.getElementById("consult-result");
 
     function afficherStatut(message, erreur = false) {
       statutEnvoi.textContent = message;
@@ -283,6 +404,7 @@
         .join("");
     }
 
+    /* Envoi d'une question */
     formulaire.addEventListener("submit", async (event) => {
       event.preventDefault();
 
@@ -310,7 +432,7 @@
           website: ""
         });
 
-        await fetch(URL_ENVOI, {
+        await fetch(URL_SERVICE, {
           method: "POST",
           mode: "no-cors",
           headers: {
@@ -354,16 +476,23 @@
         avertissement.textContent =
           "Garde ce code précieusement. Il te servira à retrouver ta réponse.";
 
-        boiteCode.append(titreCode, affichageCode, boutonCopier, avertissement);
+        boiteCode.append(
+          titreCode,
+          affichageCode,
+          boutonCopier,
+          avertissement
+        );
+
         conversation.append(boiteCode);
 
         afficherStatut(
-          "La demande a été envoyée au service. Vérifie que ta question apparaît dans le tableau avant de considérer l'envoi comme confirmé."
+          "La demande a été envoyée au service. Comme l'envoi ne permet pas de confirmer automatiquement sa réception, vérifie que ta question apparaît dans le tableau."
         );
 
       } catch (erreur) {
         console.error("Erreur d'envoi :", erreur);
         champQuestion.value = question;
+
         afficherStatut(
           "Une erreur est survenue. Ta question est restée dans la zone de texte. Réessaie.",
           true
@@ -372,6 +501,118 @@
         boutonEnvoi.disabled = false;
         champQuestion.focus();
       }
+    });
+
+    /* Affichage sécurisé de la réponse reçue */
+    window.recevoirReponse = function(data) {
+      boutonConsulter.disabled = false;
+      resultatConsultation.replaceChildren();
+
+      if (!data || !data.ok) {
+        resultatConsultation.textContent =
+          data && data.erreur
+            ? data.erreur
+            : "Impossible de trouver cette question.";
+        return;
+      }
+
+      const titreQuestion = document.createElement("h3");
+      titreQuestion.textContent = "Ta question";
+
+      const texteQuestion = document.createElement("p");
+      texteQuestion.textContent = data.question || "";
+
+      resultatConsultation.append(titreQuestion, texteQuestion);
+
+      const titreReponse = document.createElement("h3");
+      titreReponse.textContent = "Ta réponse";
+
+      const texteReponse = document.createElement("p");
+
+      if (data.reponse) {
+        texteReponse.textContent = data.reponse;
+      } else {
+        texteReponse.textContent =
+          "Ta question a bien été reçue, mais la réponse est encore en attente. Reviens consulter cette page plus tard.";
+      }
+
+      resultatConsultation.append(titreReponse, texteReponse);
+    };
+
+    /* Recherche d'une réponse avec le code secret */
+    formulaireConsultation.addEventListener("submit", function(event) {
+      event.preventDefault();
+
+      const code = champCode.value.trim().toUpperCase();
+
+      if (!/^[A-Z0-9]{12}$/.test(code)) {
+        resultatConsultation.textContent =
+          "Entre un code secret valide de 12 caractères.";
+        return;
+      }
+
+      boutonConsulter.disabled = true;
+      resultatConsultation.textContent = "Recherche de ta réponse…";
+
+      // Supprime une ancienne recherche si nécessaire
+      const ancienScript = document.getElementById("script-consultation");
+      if (ancienScript) ancienScript.remove();
+
+      let termine = false;
+
+      const script = document.createElement("script");
+      script.id = "script-consultation";
+
+      const delai = window.setTimeout(function() {
+        if (termine) return;
+
+        termine = true;
+        boutonConsulter.disabled = false;
+        resultatConsultation.textContent =
+          "Le service met trop de temps à répondre. Réessaie dans quelques instants.";
+        script.remove();
+      }, 15000);
+
+      script.onload = function() {
+        // Si le serveur n'a pas appelé recevoirReponse
+        // le délai affichera un message d'erreur.
+      };
+
+      script.onerror = function() {
+        if (termine) return;
+
+        termine = true;
+        window.clearTimeout(delai);
+        boutonConsulter.disabled = false;
+        resultatConsultation.textContent =
+          "Impossible de contacter le service. Réessaie plus tard.";
+        script.remove();
+      };
+
+      // Le serveur appelle cette fonction avec le résultat
+      const ancienneFonction = window.recevoirReponse;
+
+      window.recevoirReponse = function(data) {
+        if (termine) return;
+
+        termine = true;
+        window.clearTimeout(delai);
+        ancienneFonction(data);
+        script.remove();
+      };
+
+      script.src = URL_SERVICE
+        + "?action=check&code=" + encodeURIComponent(code);
+
+      document.body.appendChild(script);
+    });
+
+    /* Met automatiquement le code en majuscules */
+    champCode.addEventListener("input", function() {
+      champCode.value = champCode.value
+        .toUpperCase()
+        .replace(/[^A-Z0-9]/g, "")
+        .slice(0, 12);
     });
   </script>
 </body>
