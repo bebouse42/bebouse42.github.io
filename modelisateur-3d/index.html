@@ -35,6 +35,7 @@ canvas{width:100%;height:100%;display:block}
 </style>
 </head>
 <body>
+
 <header>
 <h1>🧊 Modélisateur 3D</h1>
 <a href="../index.html">← Accueil</a>
@@ -135,8 +136,9 @@ scene.add(light);
 
 scene.add(new THREE.GridHelper(30,30,0x8068ad,0x3a3150));
 
+/* CORRECTION ICI */
 const transform=new TransformControls(camera,renderer.domElement);
-scene.add(transform.getHelper());
+scene.add(transform);
 transform.addEventListener("dragging-changed",e=>orbit.enabled=!e.value);
 
 const objects=[];
@@ -259,7 +261,7 @@ canvas.addEventListener("pointerdown",e=>{
 });
 
 window.addEventListener("keydown",e=>{
- if(["ArrowUp","ArrowDown","ArrowLeft","ArrowRight"," "].includes(e.key))e.preventDefault();
+ if(gameRunning && ["ArrowUp","ArrowDown","ArrowLeft","ArrowRight"," "].includes(e.key))e.preventDefault();
  pressedKeys[e.key.toLowerCase()]=true;
  if(e.key==="Escape"&&gameRunning)stopGame();
 });
@@ -302,19 +304,14 @@ function createPlayer(){
   return mesh;
  }
 
- // Corps
  part(new THREE.BoxGeometry(.9,1.2,.45),clothes,0,1.65,0);
-
- // Tête
  part(new THREE.SphereGeometry(.38,24,24),skin,0,2.55,0);
 
- // Cheveux
  part(
   new THREE.SphereGeometry(.39,24,16,0,Math.PI*2,0,Math.PI/2),
   hair,0,2.7,0
  );
 
- // Bras gauche
  leftArm=new THREE.Group();
  leftArm.position.set(-.55,2.1,0);
  player.add(leftArm);
@@ -323,7 +320,6 @@ function createPlayer(){
  la.castShadow=true;
  leftArm.add(la);
 
- // Bras droit
  rightArm=new THREE.Group();
  rightArm.position.set(.55,2.1,0);
  player.add(rightArm);
@@ -332,7 +328,6 @@ function createPlayer(){
  ra.castShadow=true;
  rightArm.add(ra);
 
- // Jambe gauche
  leftLeg=new THREE.Group();
  leftLeg.position.set(-.23,1.1,0);
  player.add(leftLeg);
@@ -345,7 +340,6 @@ function createPlayer(){
  ls.castShadow=true;
  leftLeg.add(ls);
 
- // Jambe droite
  rightLeg=new THREE.Group();
  rightLeg.position.set(.23,1.1,0);
  player.add(rightLeg);
@@ -366,12 +360,12 @@ function createPlayer(){
 function startGame(){
  if(!player)createPlayer();
 
+ savedCameraPosition=camera.position.clone();
+ savedTarget=orbit.target.clone();
+
  gameRunning=true;
  transform.detach();
  orbit.enabled=false;
-
- savedCameraPosition=camera.position.clone();
- savedTarget=orbit.target.clone();
 
  document.querySelector("#playGame").style.display="none";
  document.querySelector("#stopGame").style.display="block";
@@ -489,6 +483,7 @@ document.querySelector("#open").onclick=()=>document.querySelector("#file").clic
 document.querySelector("#file").onchange=async e=>{
  const file=e.target.files[0];
  if(!file)return;
+
  try{
   const data=JSON.parse(await file.text());
   if(!Array.isArray(data.objects))throw new Error("Fichier invalide");
