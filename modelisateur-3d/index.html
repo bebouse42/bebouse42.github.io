@@ -1,1 +1,332 @@
-<h1>Mon modélisateur 3D</h1>
+
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Modélisateur 3D</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;background:#100c19;color:white;font-family:Arial,sans-serif}
+header{padding:18px;background:#1b1429;border-bottom:1px solid #49365f;display:flex;justify-content:space-between;align-items:center;gap:12px}
+a{color:#d8baff;text-decoration:none}
+h1{font-size:23px;margin:0}
+main{display:grid;grid-template-columns:220px 1fr 230px;gap:12px;padding:12px}
+.panel{background:#1b1429;border:1px solid #49365f;border-radius:12px;padding:14px}
+h2{font-size:16px;margin:5px 0 12px}
+button,input{font:inherit}
+button{background:#382650;color:white;border:1px solid #76569b;border-radius:8px;padding:9px;cursor:pointer}
+button:hover{background:#593b78}
+.tools{display:grid;grid-template-columns:1fr 1fr;gap:7px}
+.tools button{width:100%}
+.wide{width:100%;margin-top:9px}
+.danger{background:#652d49}
+label{display:block;margin:12px 0 5px;font-size:13px}
+input{width:100%;padding:8px;border-radius:7px;background:#100c19;color:white;border:1px solid #76569b}
+input[type=color]{height:38px;padding:3px}
+#viewport{height:calc(100vh - 100px);min-height:450px;border:1px solid #49365f;border-radius:12px;overflow:hidden;position:relative}
+canvas{width:100%;height:100%;display:block}
+#status{position:absolute;bottom:10px;left:10px;background:#211832;padding:8px;border-radius:7px;font-size:12px}
+#objectList{display:grid;gap:6px;max-height:230px;overflow:auto}
+.object-item{text-align:left}
+.selected{background:#7548a5}
+.hint{font-size:12px;color:#c5b8d5;line-height:1.5}
+@media(max-width:850px){main{grid-template-columns:1fr}#viewport{grid-row:1;height:55vh;min-height:350px}}
+</style>
+</head>
+<body>
+<header>
+<h1>🧊 Modélisateur 3D</h1>
+<a href="../index.html">← Accueil</a>
+</header>
+
+<main>
+<section class="panel">
+<h2>Ajouter un objet</h2>
+<div class="tools">
+<button id="cube">＋ Cube</button>
+<button id="sphere">＋ Sphère</button>
+<button id="cylinder">＋ Cylindre</button>
+<button id="ground">＋ Sol</button>
+</div>
+
+<h2 style="margin-top:22px">Modifier</h2>
+<div class="tools">
+<button data-mode="translate">Déplacer</button>
+<button data-mode="rotate">Tourner</button>
+<button data-mode="scale">Redimensionner</button>
+</div>
+<button id="delete" class="danger wide">Supprimer l'objet</button>
+
+<h2 style="margin-top:22px">Objets</h2>
+<div id="objectList"></div>
+<p class="hint">Clique sur un objet pour le sélectionner. Utilise les poignées colorées pour le modifier.</p>
+</section>
+
+<section id="viewport">
+<canvas id="scene"></canvas>
+<div id="status">Chargement…</div>
+</section>
+
+<section class="panel">
+<h2>Propriétés</h2>
+<label for="name">Nom de l'objet</label>
+<input id="name" disabled>
+<label for="color">Couleur</label>
+<input id="color" type="color" value="#9b75e8" disabled>
+
+<h2 style="margin-top:22px">Projet</h2>
+<button id="save" class="wide">Sauvegarder le projet</button>
+<button id="open" class="wide">Ouvrir un projet</button>
+<button id="export" class="wide">Exporter en GLB</button>
+<input id="file" type="file" accept=".json" hidden>
+
+<p class="hint">La sauvegarde crée un fichier JSON. L'export GLB permet d'utiliser ton modèle dans d'autres logiciels 3D.</p>
+<hr style="border-color:#49365f">
+<h2>Commandes</h2>
+<p class="hint">Souris : tourner la vue<br>Molette : zoomer<br>Clic : sélectionner un objet</p>
+</section>
+</main>
+
+<script type="importmap">
+{
+ "imports":{
+  "three":"https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js",
+  "three/addons/":"https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/"
+ }
+}
+</script>
+
+<script type="module">
+import * as THREE from "three";
+import {OrbitControls} from "three/addons/controls/OrbitControls.js";
+import {TransformControls} from "three/addons/controls/TransformControls.js";
+import {GLTFExporter} from "three/addons/exporters/GLTFExporter.js";
+
+const canvas=document.querySelector("#scene");
+const viewport=document.querySelector("#viewport");
+const status=document.querySelector("#status");
+
+const scene=new THREE.Scene();
+scene.background=new THREE.Color("#171222");
+
+const camera=new THREE.PerspectiveCamera(55,1,0.1,1000);
+camera.position.set(7,6,9);
+
+const renderer=new THREE.WebGLRenderer({canvas,antialias:true});
+renderer.setPixelRatio(Math.min(devicePixelRatio,2));
+renderer.shadowMap.enabled=true;
+
+const orbit=new OrbitControls(camera,renderer.domElement);
+orbit.enableDamping=true;
+
+scene.add(new THREE.HemisphereLight(0xffffff,0x554477,2));
+
+const light=new THREE.DirectionalLight(0xffffff,2);
+light.position.set(6,10,7);
+light.castShadow=true;
+scene.add(light);
+
+scene.add(new THREE.GridHelper(30,30,0x8068ad,0x3a3150));
+
+const transform=new TransformControls(camera,renderer.domElement);
+scene.add(transform.getHelper());
+transform.addEventListener("dragging-changed",e=>orbit.enabled=!e.value);
+
+const objects=[];
+let selected=null;
+let number=1;
+
+function resize(){
+ const w=viewport.clientWidth;
+ const h=viewport.clientHeight;
+ camera.aspect=w/h;
+ camera.updateProjectionMatrix();
+ renderer.setSize(w,h,false);
+}
+new ResizeObserver(resize).observe(viewport);
+resize();
+
+function geometry(type){
+ if(type==="sphere")return new THREE.SphereGeometry(.85,32,24);
+ if(type==="cylinder")return new THREE.CylinderGeometry(.7,.7,1.5,32);
+ if(type==="ground")return new THREE.BoxGeometry(12,.2,12);
+ return new THREE.BoxGeometry(1.5,1.5,1.5);
+}
+
+function addObject(type){
+ const names={cube:"Cube",sphere:"Sphère",cylinder:"Cylindre",ground:"Sol"};
+ const mesh=new THREE.Mesh(
+  geometry(type),
+  new THREE.MeshStandardMaterial({
+   color:type==="ground"?"#626078":"#9b75e8",
+   roughness:.65
+  })
+ );
+ mesh.name=names[type]+" "+number++;
+ mesh.userData.kind=type;
+ mesh.position.y=type==="ground"?-.15:.8;
+ mesh.castShadow=true;
+ mesh.receiveShadow=true;
+ scene.add(mesh);
+ objects.push(mesh);
+ select(mesh);
+ refreshList();
+}
+
+function select(mesh){
+ selected=mesh;
+ transform.detach();
+ if(mesh)transform.attach(mesh);
+ document.querySelector("#name").disabled=!mesh;
+ document.querySelector("#color").disabled=!mesh;
+ document.querySelector("#name").value=mesh?mesh.name:"";
+ document.querySelector("#color").value=mesh?"#"+mesh.material.color.getHexString():"#9b75e8";
+ refreshList();
+}
+
+function refreshList(){
+ const list=document.querySelector("#objectList");
+ list.replaceChildren();
+ objects.forEach(mesh=>{
+  const button=document.createElement("button");
+  button.textContent=mesh.name;
+  button.className="object-item"+(mesh===selected?" selected":"");
+  button.onclick=()=>select(mesh);
+  list.append(button);
+ });
+}
+
+function removeSelected(){
+ if(!selected)return;
+ scene.remove(selected);
+ selected.geometry.dispose();
+ selected.material.dispose();
+ objects.splice(objects.indexOf(selected),1);
+ select(null);
+}
+
+document.querySelector("#cube").onclick=()=>addObject("cube");
+document.querySelector("#sphere").onclick=()=>addObject("sphere");
+document.querySelector("#cylinder").onclick=()=>addObject("cylinder");
+document.querySelector("#ground").onclick=()=>addObject("ground");
+document.querySelector("#delete").onclick=removeSelected;
+
+document.querySelectorAll("[data-mode]").forEach(button=>{
+ button.onclick=()=>{
+  transform.setMode(button.dataset.mode);
+  document.querySelectorAll("[data-mode]").forEach(b=>b.classList.remove("selected"));
+  button.classList.add("selected");
+ };
+});
+
+document.querySelector("#name").oninput=e=>{
+ if(selected){selected.name=e.target.value;refreshList();}
+};
+document.querySelector("#color").oninput=e=>{
+ if(selected)selected.material.color.set(e.target.value);
+};
+
+const raycaster=new THREE.Raycaster();
+const pointer=new THREE.Vector2();
+
+canvas.addEventListener("pointerdown",e=>{
+ if(transform.axis!==null)return;
+ const rect=canvas.getBoundingClientRect();
+ pointer.x=((e.clientX-rect.left)/rect.width)*2-1;
+ pointer.y=-((e.clientY-rect.top)/rect.height)*2+1;
+ raycaster.setFromCamera(pointer,camera);
+ const hits=raycaster.intersectObjects(objects);
+ if(hits.length)select(hits[0].object);
+});
+
+window.addEventListener("keydown",e=>{
+ if(e.key==="Escape")select(null);
+});
+
+function projectData(){
+ return {
+  version:1,
+  objects:objects.map(m=>({
+   name:m.name,
+   kind:m.userData.kind,
+   color:"#"+m.material.color.getHexString(),
+   position:m.position.toArray(),
+   rotation:[m.rotation.x,m.rotation.y,m.rotation.z],
+   scale:m.scale.toArray()
+  }))
+ };
+}
+
+function download(blob,filename){
+ const url=URL.createObjectURL(blob);
+ const a=document.createElement("a");
+ a.href=url;
+ a.download=filename;
+ a.click();
+ URL.revokeObjectURL(url);
+}
+
+document.querySelector("#save").onclick=()=>{
+ const blob=new Blob([JSON.stringify(projectData(),null,2)],{type:"application/json"});
+ download(blob,"mon-projet-3d.json");
+ status.textContent="Projet sauvegardé !";
+};
+
+document.querySelector("#open").onclick=()=>document.querySelector("#file").click();
+
+document.querySelector("#file").onchange=async e=>{
+ const file=e.target.files[0];
+ if(!file)return;
+ try{
+  const data=JSON.parse(await file.text());
+  if(!Array.isArray(data.objects))throw new Error("Fichier invalide");
+  objects.slice().forEach(m=>{
+   scene.remove(m);m.geometry.dispose();m.material.dispose();
+  });
+  objects.length=0;
+  transform.detach();
+  selected=null;
+  data.objects.forEach(item=>{
+   const type=["cube","sphere","cylinder","ground"].includes(item.kind)?item.kind:"cube";
+   const mesh=new THREE.Mesh(
+    geometry(type),
+    new THREE.MeshStandardMaterial({color:item.color||"#9b75e8"})
+   );
+   mesh.name=item.name||"Objet";
+   mesh.position.fromArray(item.position||[0,.8,0]);
+   mesh.rotation.set(...(item.rotation||[0,0,0]));
+   mesh.scale.fromArray(item.scale||[1,1,1]);
+   mesh.userData.kind=type;
+   mesh.castShadow=true;
+   mesh.receiveShadow=true;
+   scene.add(mesh);
+   objects.push(mesh);
+  });
+  select(null);
+  status.textContent="Projet ouvert !";
+ }catch(err){
+  alert("Impossible d'ouvrir le projet : "+err.message);
+ }
+ e.target.value="";
+};
+
+document.querySelector("#export").onclick=()=>{
+ const group=new THREE.Group();
+ objects.forEach(m=>group.add(m.clone()));
+ new GLTFExporter().parse(group,result=>{
+  download(new Blob([result],{type:"model/gltf-binary"}),"modele-3d.glb");
+  status.textContent="Modèle exporté !";
+ },err=>alert("Erreur d'export : "+err.message),{binary:true});
+};
+
+function animate(){
+ requestAnimationFrame(animate);
+ orbit.update();
+ renderer.render(scene,camera);
+}
+animate();
+status.textContent="Prêt ! Ajoute ton premier objet.";
+</script>
+</body>
+</html>
