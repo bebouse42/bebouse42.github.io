@@ -23,7 +23,7 @@
     },
     {
       "titre": "Minecraft",
-      "image": "minecraft.webp",
+      "image": "./images/minecraft.webp",
       "alt": "Illustration du jeu Minecraft",
       "description": "Minecraft est un jeu d'aventure et de construction dans lequel tu peux explorer des mondes, récolter des ressources, construire des maisons et laisser libre cours à ton imagination.",
       "plateformes": {
@@ -35,7 +35,7 @@
     },
     {
       "titre": "Roblox",
-      "image": "roblox.webp",
+      "image": "./images/roblox.webp",
       "alt": "Logo du jeu Roblox",
       "description": "Roblox te permet de découvrir des milliers d'expériences créées par d'autres joueurs. Explore des univers variés, relève des défis et joue avec tes amis !",
       "plateformes": {
@@ -46,7 +46,7 @@
     },
     {
       "titre": "EA SPORTS FC 27",
-      "image": "fc27.webp",
+      "image": "./images/fc27.webp",
       "alt": "Illustration du jeu EA SPORTS FC 27",
       "description": "EA SPORTS FC 27 est un jeu de football dans lequel tu peux créer ton équipe, disputer des matchs et vivre ta passion du ballon rond.",
       "plateformes": {
@@ -59,7 +59,7 @@
     },
     {
       "titre": "Pokémon Pokopia",
-      "image": "pokemon-pokopia.webp",
+      "image": "./images/pokemon-pokopia.webp",
       "alt": "Illustration du jeu Pokémon Pokopia",
       "description": "Dans Pokémon Pokopia, incarne un Métamorph et construis un monde accueillant avec les Pokémon. Explore, fabrique des objets et crée ton propre petit paradis !",
       "plateformes": {
@@ -68,7 +68,7 @@
     },
     {
       "titre": "Marvel Rivals",
-      "image": "marvel-rivals.webp",
+      "image": "./images/marvel-rivals.webp",
       "alt": "Illustration du jeu Marvel Rivals",
       "description": "Marvel Rivals est un jeu d'action multijoueur en équipes où tu retrouves des héros et des personnages de l'univers Marvel dans des affrontements spectaculaires.",
       "plateformes": {
