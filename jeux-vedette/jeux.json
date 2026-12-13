@@ -6,7 +6,7 @@
       "alt": "Mario Kart World, des personnages font la course en kart.",
       "description": "Mario Kart World est un jeu de course sur Nintendo Switch 2 où tu peux affronter tes amis et d'autres joueurs sur des circuits spectaculaires. Explore un immense monde ouvert, découvre de nouveaux parcours et utilise des objets délirants pour prendre la première place !",
       "plateformes": {
-  "switch": "https://www.nintendo.com/"
+        "switch2": "https://www.nintendo.com/fr-fr/"
       }
     },
     {
@@ -19,6 +19,62 @@
         "ordinateur": "https://www.fortnite.com/",
         "xbox": "https://www.fortnite.com/",
         "playstation": "https://www.fortnite.com/"
+      }
+    },
+    {
+      "titre": "Minecraft",
+      "image": "./images/minecraft.webp",
+      "alt": "Illustration du jeu Minecraft",
+      "description": "Minecraft est un jeu d'aventure et de construction dans lequel tu peux explorer des mondes, récolter des ressources, construire des maisons et laisser libre cours à ton imagination.",
+      "plateformes": {
+        "switch": "https://www.minecraft.net/fr-fr",
+        "ordinateur": "https://www.minecraft.net/fr-fr/store/minecraft-java-bedrock-edition-pc",
+        "xbox": "https://www.minecraft.net/fr-fr",
+        "playstation": "https://www.minecraft.net/fr-fr"
+      }
+    },
+    {
+      "titre": "Roblox",
+      "image": "./images/roblox.webp",
+      "alt": "Logo du jeu Roblox",
+      "description": "Roblox te permet de découvrir des milliers d'expériences créées par d'autres joueurs. Explore des univers variés, relève des défis et joue avec tes amis !",
+      "plateformes": {
+        "ordinateur": "https://www.roblox.com/",
+        "xbox": "https://www.roblox.com/",
+        "playstation": "https://www.roblox.com/"
+      }
+    },
+    {
+      "titre": "EA SPORTS FC 27",
+      "image": "./images/fc27.webp",
+      "alt": "Illustration du jeu EA SPORTS FC 27",
+      "description": "EA SPORTS FC 27 est un jeu de football dans lequel tu peux créer ton équipe, disputer des matchs et vivre ta passion du ballon rond.",
+      "plateformes": {
+        "switch": "https://www.ea.com/fr/games/ea-sports-fc/fc-27/buy",
+        "switch2": "https://www.ea.com/fr/games/ea-sports-fc/fc-27/buy",
+        "ordinateur": "https://www.ea.com/fr/games/ea-sports-fc/fc-27/buy",
+        "xbox": "https://www.ea.com/fr/games/ea-sports-fc/fc-27/buy",
+        "playstation": "https://www.ea.com/fr/games/ea-sports-fc/fc-27/buy"
+      }
+    },
+    {
+      "titre": "Pokémon Pokopia",
+      "image": "./images/pokemon-pokopia.webp",
+      "alt": "Illustration du jeu Pokémon Pokopia",
+      "description": "Dans Pokémon Pokopia, incarne un Métamorph et construis un monde accueillant avec les Pokémon. Explore, fabrique des objets et crée ton propre petit paradis !",
+      "plateformes": {
+        "switch2": "https://www.nintendo.com/fr-fr/Jeux/Jeux-Nintendo-Switch-2/Pokemon-Pokopia-2915161.html"
+      }
+    },
+    {
+      "titre": "Marvel Rivals",
+      "image": "./images/marvel-rivals.webp",
+      "alt": "Illustration du jeu Marvel Rivals",
+      "description": "Marvel Rivals est un jeu d'action multijoueur en équipes où tu retrouves des héros et des personnages de l'univers Marvel dans des affrontements spectaculaires.",
+      "plateformes": {
+        "ordinateur": "https://www.marvelrivals.com/",
+        "xbox": "https://www.marvelrivals.com/",
+        "playstation": "https://www.marvelrivals.com/"
       }
     }
   ]
