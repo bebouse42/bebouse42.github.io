@@ -1,3 +1,4 @@
+
 <!doctype html>
 <html lang="fr">
 <head>
@@ -227,6 +228,7 @@
     }
   </style>
 </head>
+
 <body>
   <nav class="site-nav" aria-label="Navigation principale">
     <div class="site-nav-inner">
@@ -234,42 +236,68 @@
         <span class="site-brand-mark" aria-hidden="true">B</span>
         <span>bebouse42</span>
       </a>
+
       <div class="site-nav-links">
         <a href="#sites">Mes sites</a>
       </div>
+
       <div class="site-actions">
-        <button class="button button-quiet category-link" id="category-link" type="button" hidden>Ajouter une catégorie</button>
-        <button class="button button-primary admin-toggle" id="admin-toggle" type="button" aria-pressed="false">Passer en mode admin</button>
+        <button class="button button-quiet category-link" id="category-link" type="button" hidden>
+          Ajouter une catégorie
+        </button>
+
+        <button class="button button-quiet category-link" id="questions-link" type="button" hidden>
+          Gérer les questions
+        </button>
+
+        <button class="button button-primary admin-toggle" id="admin-toggle" type="button" aria-pressed="false">
+          Passer en mode admin
+        </button>
       </div>
     </div>
   </nav>
+
   <main class="home-main">
     <header class="home-hero">
       <p class="eyebrow">Bienvenue sur mon espace</p>
       <h1 class="gradient-text">Mes sites<br>et projets.</h1>
       <p>Jeux, idées et outils créés pour explorer, jouer et apprendre. Choisis un univers pour commencer.</p>
     </header>
+
     <section id="sites" aria-labelledby="sites-heading">
-      <h2 class="section-heading" id="sites-heading">À découvrir <span>02 projets</span></h2>
+      <h2 class="section-heading" id="sites-heading">
+        À découvrir <span>02 projets</span>
+      </h2>
+
       <div class="categories">
         <article class="featured" aria-labelledby="featured-title">
           <p class="eyebrow">🎮 Jeux</p>
           <h2 id="featured-title">Jeux en vedette</h2>
-          <p class="description">Retrouve une sélection de jeux à découvrir et à ajouter au fil du temps.</p>
+          <p class="description">
+            Retrouve une sélection de jeux à découvrir et à ajouter au fil du temps.
+          </p>
           <div class="button-group">
-            <a class="button button-primary" href="https://bebouse42.github.io/jeux-vedette/">Explorer les jeux <span aria-hidden="true">→</span></a>
+            <a class="button button-primary" href="https://bebouse42.github.io/jeux-vedette/">
+              Explorer les jeux <span aria-hidden="true">→</span>
+            </a>
           </div>
         </article>
+
         <article class="featured" aria-labelledby="ai-category-title">
           <p class="eyebrow">🤖 Assistant</p>
-          <h2 id="ai-category-title">AI humaine</h2>
-          <p class="description">Une page pour poser tes questions et échanger simplement.</p>
+          <h2 id="ai-category-title">IH (Intéligence Humaine)</h2>
+          <p class="description">
+            Une page pour poser tes questions et échanger simplement.
+          </p>
           <div class="button-group">
-            <a class="button button-primary" href="https://bebouse42.github.io/ai-humaine/?v=20261212">Découvrir AI humaine <span aria-hidden="true">→</span></a>
+            <a class="button button-primary" href="https://bebouse42.github.io/ai-humaine/?v=20261212">
+              Découvrir IH (Intéligence Humaine) <span aria-hidden="true">→</span>
+            </a>
           </div>
         </article>
       </div>
     </section>
+
     <section class="contact-section" id="contact" aria-labelledby="contact-heading">
       <div class="contact-card">
         <div>
@@ -280,39 +308,57 @@
       </div>
     </section>
   </main>
+
   <dialog class="admin-dialog" id="admin-dialog" aria-labelledby="admin-title">
     <form id="admin-form">
       <h2 id="admin-title">Mode administrateur</h2>
       <p>Saisis le mot de passe pour continuer.</p>
+
       <label for="admin-password">Mot de passe</label>
       <input id="admin-password" type="password" autocomplete="current-password" required autofocus>
-      <p class="admin-error" id="admin-error" role="alert" hidden>Mot de passe incorrect.</p>
+
+      <p class="admin-error" id="admin-error" role="alert" hidden>
+        Mot de passe incorrect.
+      </p>
+
       <div class="admin-actions">
         <button class="admin-cancel" id="admin-cancel" type="button">Annuler</button>
         <button type="submit">Continuer</button>
       </div>
     </form>
   </dialog>
+
   <script>
     function allerAuContact() {
       if (window.location.hash !== "#contact") return;
-      document.querySelector("#contact").scrollIntoView({ behavior: "smooth", block: "start" });
+
+      document.querySelector("#contact").scrollIntoView({
+        behavior: "smooth",
+        block: "start"
+      });
     }
 
     window.addEventListener("pageshow", allerAuContact);
     window.addEventListener("hashchange", allerAuContact);
 
     const CLE_MODE_ADMIN = "modeAdminActif";
+
     const boutonAdmin = document.querySelector("#admin-toggle");
     const lienCategorie = document.querySelector("#category-link");
+    const lienQuestions = document.querySelector("#questions-link");
+
     const dialogueAdmin = document.querySelector("#admin-dialog");
     const formulaireAdmin = document.querySelector("#admin-form");
     const champMotDePasse = document.querySelector("#admin-password");
     const erreurMotDePasse = document.querySelector("#admin-error");
+
     const empreinteMotDePasse = "e037796fe58257f528d57cffe4f2237d7325d6fd59c73fdd07edadf167bdfc4c";
 
     function actualiserLienCategorie() {
-      lienCategorie.hidden = localStorage.getItem(CLE_MODE_ADMIN) !== "true";
+      const adminActif = localStorage.getItem(CLE_MODE_ADMIN) === "true";
+
+      lienCategorie.hidden = !adminActif;
+      lienQuestions.hidden = !adminActif;
     }
 
     lienCategorie.addEventListener("click", () => {
@@ -321,6 +367,7 @@
         "_blank",
         "noopener,noreferrer"
       );
+
       window.open(
         "https://chatgpt.com/c/6b1d4c83-92e8-83eb-8ded-982ad41b625f",
         "_blank",
@@ -328,9 +375,20 @@
       );
     });
 
+    lienQuestions.addEventListener("click", () => {
+      window.open(
+        "https://script.google.com/macros/s/AKfycbyosctuXJ8I5pypDo5z2a7MUSJu9hINZBmyG-w2LyG72cF5k8QzBSHkTPKDVj0_psngkg/exec?admin=1",
+        "_blank",
+        "noopener,noreferrer"
+      );
+    });
+
     actualiserLienCategorie();
+
     window.addEventListener("storage", (event) => {
-      if (event.key === CLE_MODE_ADMIN) actualiserLienCategorie();
+      if (event.key === CLE_MODE_ADMIN) {
+        actualiserLienCategorie();
+      }
     });
 
     if (localStorage.getItem(CLE_MODE_ADMIN) === "true") {
@@ -341,15 +399,20 @@
     boutonAdmin.addEventListener("click", () => {
       if (boutonAdmin.getAttribute("aria-pressed") === "true") {
         localStorage.removeItem(CLE_MODE_ADMIN);
+
         boutonAdmin.textContent = "Passer en mode admin";
         boutonAdmin.setAttribute("aria-pressed", "false");
+
         actualiserLienCategorie();
         return;
       }
 
       dialogueAdmin.showModal();
     });
-    document.querySelector("#admin-cancel").addEventListener("click", () => dialogueAdmin.close());
+
+    document.querySelector("#admin-cancel").addEventListener("click", () => {
+      dialogueAdmin.close();
+    });
 
     formulaireAdmin.addEventListener("submit", async (event) => {
       event.preventDefault();
@@ -360,8 +423,10 @@
           "SHA-256",
           new TextEncoder().encode(champMotDePasse.value)
         );
-        const valeur = Array.from(new Uint8Array(empreinte), (octet) =>
-          octet.toString(16).padStart(2, "0")
+
+        const valeur = Array.from(
+          new Uint8Array(empreinte),
+          (octet) => octet.toString(16).padStart(2, "0")
         ).join("");
 
         if (valeur !== empreinteMotDePasse) {
@@ -371,17 +436,25 @@
         }
 
         localStorage.setItem(CLE_MODE_ADMIN, "true");
+
         champMotDePasse.value = "";
         dialogueAdmin.close();
+
         boutonAdmin.textContent = "Mode admin activé";
         boutonAdmin.setAttribute("aria-pressed", "true");
+
         actualiserLienCategorie();
+
       } catch (erreur) {
         console.error("Échec de la vérification du mot de passe :", erreur);
-        erreurMotDePasse.textContent = "Impossible d’activer le mode admin dans ce navigateur.";
+
+        erreurMotDePasse.textContent =
+          "Impossible d’activer le mode admin dans ce navigateur.";
+
         erreurMotDePasse.hidden = false;
       }
     });
   </script>
 </body>
 </html>
+
