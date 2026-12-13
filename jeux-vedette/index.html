@@ -1,4 +1,4 @@
-<!DOCTYPE html>
+<!doctype html>
 <html lang="fr">
 <head>
   <meta charset="utf-8">
@@ -112,7 +112,7 @@
       line-height: 1.6;
     }
 
-    /* Fenêtre du jeu */
+    /* Fenêtres */
 
     .game-dialog {
       width: min(calc(100% - 32px), 650px);
@@ -302,12 +302,10 @@
     <button class="modal-close" id="modal-close"
             type="button" aria-label="Fermer">×</button>
 
-    <img class="modal-image" id="modal-image"
-         src="data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///ywAAAAAAQABAAACAUwAOw=="
-         alt="">
+    <img class="modal-image" id="modal-image" alt="">
 
     <div class="modal-content">
-      <h2 id="modal-title">Détails du jeu</h2>
+      <h2 id="modal-title"></h2>
       <p class="modal-description" id="modal-description"></p>
 
       <div class="modal-actions">
@@ -315,10 +313,9 @@
           Partager
         </button>
 
-        <a class="order-button" id="order-button"
-           href="#" target="_blank" rel="noopener noreferrer">
+        <button class="order-button" id="order-button" type="button">
           Commander
-        </a>
+        </button>
       </div>
     </div>
   </dialog>
@@ -333,23 +330,7 @@
         Sur quelle plateforme souhaites-tu jouer ?
       </p>
 
-      <div class="platform-list">
-        <button type="button" data-platform="switch">
-  Nintendo Switch 2
-</button>
-
-        <button type="button" data-platform="ordinateur">
-          Ordinateur
-        </button>
-
-        <button type="button" data-platform="xbox">
-          Xbox
-        </button>
-
-        <button type="button" data-platform="playstation">
-          PlayStation
-        </button>
-      </div>
+      <div class="platform-list" id="platform-list"></div>
 
       <div class="modal-actions">
         <button type="button" id="platform-close">
@@ -373,8 +354,17 @@
 
     const fenetrePlateforme = document.querySelector("#platform-dialog");
     const boutonFermerPlateforme = document.querySelector("#platform-close");
+    const listePlateformes = document.querySelector("#platform-list");
 
     let jeuActuel = null;
+
+    const nomsPlateformes = {
+      switch: "Nintendo Switch",
+      switch2: "Nintendo Switch 2",
+      ordinateur: "Ordinateur",
+      xbox: "Xbox",
+      playstation: "PlayStation"
+    };
 
     function actualiserLienAdmin() {
       lienAdmin.hidden =
@@ -386,7 +376,9 @@
     window.addEventListener("pageshow", actualiserLienAdmin);
 
     window.addEventListener("storage", (event) => {
-      if (event.key === "modeAdminActif") actualiserLienAdmin();
+      if (event.key === "modeAdminActif") {
+        actualiserLienAdmin();
+      }
     });
 
     function afficherMessage(texte) {
@@ -421,13 +413,31 @@
       fenetre.close();
     });
 
-    // Ouvrir le choix de plateforme avec le bouton Commander
+    // Afficher uniquement les plateformes disponibles pour ce jeu
 
-    boutonCommander.addEventListener("click", (event) => {
-      event.preventDefault();
-
+    boutonCommander.addEventListener("click", () => {
       if (!jeuActuel || !jeuActuel.plateformes) {
         alert("Aucun lien de commande n'est disponible pour ce jeu.");
+        return;
+      }
+
+      listePlateformes.replaceChildren();
+
+      Object.entries(jeuActuel.plateformes).forEach(([plateforme, lien]) => {
+        if (typeof lien !== "string" || !lien.trim()) {
+          return;
+        }
+
+        const bouton = document.createElement("button");
+        bouton.type = "button";
+        bouton.dataset.platform = plateforme;
+        bouton.textContent = nomsPlateformes[plateforme] || plateforme;
+
+        listePlateformes.append(bouton);
+      });
+
+      if (listePlateformes.children.length === 0) {
+        alert("Aucune plateforme disponible pour ce jeu.");
         return;
       }
 
@@ -438,33 +448,33 @@
       fenetrePlateforme.close();
     });
 
-    // Chaque bouton ouvre le lien correspondant à la plateforme choisie
+    // Ouvrir le lien de la plateforme choisie
 
-    document.querySelectorAll("[data-platform]").forEach((bouton) => {
-      bouton.addEventListener("click", () => {
-        if (!jeuActuel) return;
+    listePlateformes.addEventListener("click", (event) => {
+      const bouton = event.target.closest("[data-platform]");
 
-        const plateforme = bouton.dataset.platform;
-        const lien = jeuActuel.plateformes?.[plateforme];
+      if (!bouton || !jeuActuel) return;
 
-        if (typeof lien !== "string" || !lien.trim()) {
-          alert("Ce jeu n'a pas de lien disponible pour cette plateforme.");
-          return;
+      const plateforme = bouton.dataset.platform;
+      const lien = jeuActuel.plateformes?.[plateforme];
+
+      if (typeof lien !== "string" || !lien.trim()) {
+        alert("Ce jeu n'a pas de lien disponible pour cette plateforme.");
+        return;
+      }
+
+      try {
+        const adresse = new URL(lien);
+
+        if (adresse.protocol !== "https:") {
+          throw new Error("Le lien doit utiliser HTTPS.");
         }
 
-        try {
-          const adresse = new URL(lien);
-
-          if (adresse.protocol !== "https:") {
-            throw new Error("Le lien doit utiliser HTTPS.");
-          }
-
-          window.open(adresse.href, "_blank", "noopener,noreferrer");
-          fenetrePlateforme.close();
-        } catch {
-          alert("Le lien de commande n'est pas valide.");
-        }
-      });
+        window.open(adresse.href, "_blank", "noopener,noreferrer");
+        fenetrePlateforme.close();
+      } catch {
+        alert("Le lien de commande n'est pas valide.");
+      }
     });
 
     // Fermer en cliquant à l'extérieur de la fenêtre
@@ -486,7 +496,9 @@
     boutonPartager.addEventListener("click", async () => {
       if (!jeuActuel) return;
 
-      const lien = new URL(jeuActuel.url || window.location.href).href;
+      const lien = new URL(
+        jeuActuel.url || window.location.href
+      ).href;
 
       try {
         if (navigator.share) {
@@ -509,6 +521,8 @@
         }
       }
     });
+
+    // Charger les jeux depuis jeux.json
 
     async function chargerJeux() {
       const reponse = await fetch("./jeux.json", {
@@ -599,7 +613,6 @@
       );
     });
   </script>
-
 
 </body>
 </html>
