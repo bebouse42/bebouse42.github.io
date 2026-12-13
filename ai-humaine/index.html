@@ -206,11 +206,6 @@
       const question = champQuestion.value.trim();
       if (!question || boutonEnvoi.disabled) return;
 
-      if (URL_ENVOI === "https://script.google.com/macros/s/AKfycbx22QLtNSRSRD8CKH7GEju8m7T5MP-zjdr5iZQOIVZVzTiTv2tE1wzEZtXb78isrGtd2Q/exec") {
-        afficherStatut("L’envoi automatique n’est pas encore configuré. Il faut d’abord déployer le script Google Apps Script.", true);
-        return;
-      }
-
       const message = document.createElement("p");
       message.className = "message-user";
       message.textContent = question;
