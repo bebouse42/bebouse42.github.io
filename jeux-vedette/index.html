@@ -321,6 +321,42 @@
     </div>
   </dialog>
 
+  <!-- Fenêtre de choix de plateforme -->
+
+  <dialog class="game-dialog" id="platform-dialog">
+    <div class="modal-content">
+      <h2>Choisis ta plateforme</h2>
+
+      <p class="modal-description">
+        Sur quelle plateforme souhaites-tu jouer ?
+      </p>
+
+      <div class="platform-list">
+        <button type="button" data-platform="switch">
+          Nintendo Switch
+        </button>
+
+        <button type="button" data-platform="ordinateur">
+          Ordinateur
+        </button>
+
+        <button type="button" data-platform="xbox">
+          Xbox
+        </button>
+
+        <button type="button" data-platform="playstation">
+          PlayStation
+        </button>
+      </div>
+
+      <div class="modal-actions">
+        <button type="button" id="platform-close">
+          Annuler
+        </button>
+      </div>
+    </div>
+  </dialog>
+
   <script>
     const liste = document.querySelector("#games");
     const lienAdmin = document.querySelector("#admin-link");
@@ -562,41 +598,6 @@
     });
   </script>
 
-  <!-- Fenêtre de choix de plateforme -->
-
-  <dialog class="game-dialog" id="platform-dialog">
-    <div class="modal-content">
-      <h2>Choisis ta plateforme</h2>
-
-      <p class="modal-description">
-        Sur quelle plateforme souhaites-tu jouer ?
-      </p>
-
-      <div class="platform-list">
-        <button type="button" data-platform="switch">
-          Nintendo Switch
-        </button>
-
-        <button type="button" data-platform="ordinateur">
-          Ordinateur
-        </button>
-
-        <button type="button" data-platform="xbox">
-          Xbox
-        </button>
-
-        <button type="button" data-platform="playstation">
-          PlayStation
-        </button>
-      </div>
-
-      <div class="modal-actions">
-        <button type="button" id="platform-close">
-          Annuler
-        </button>
-      </div>
-    </div>
-  </dialog>
 
 </body>
 </html>
