@@ -597,8 +597,12 @@
         script.remove();
       };
 
-      script.src = URL_SERVICE
-        + "?action=check&code=" + encodeURIComponent(code);
+      /* Adresse de consultation avec identifiant anti-cache */
+      const adresseConsultation = URL_SERVICE
+        + "?action=check&code=" + encodeURIComponent(code)
+        + "&t=" + Date.now();
+
+      script.src = adresseConsultation;
 
       document.body.appendChild(script);
     });
