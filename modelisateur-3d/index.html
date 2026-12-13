@@ -3,20 +3,22 @@
 <html lang="fr">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
 <title>Modélisateur 3D</title>
+
 <style>
 *{box-sizing:border-box}
 body{margin:0;background:#100c19;color:white;font-family:Arial,sans-serif}
 header{padding:18px;background:#1b1429;border-bottom:1px solid #49365f;display:flex;justify-content:space-between;align-items:center;gap:12px}
 a{color:#d8baff;text-decoration:none}
 h1{font-size:23px;margin:0}
-main{display:grid;grid-template-columns:220px 1fr 230px;gap:12px;padding:12px}
-.panel{background:#1b1429;border:1px solid #49365f;border-radius:12px;padding:14px}
+main{display:grid;grid-template-columns:220px minmax(0,1fr) 230px;gap:12px;padding:12px}
+.panel{background:#1b1429;border:1px solid #49365f;border-radius:12px;padding:14px;min-width:0}
 h2{font-size:16px;margin:5px 0 12px}
-button,input{font:inherit}
-button{background:#382650;color:white;border:1px solid #76569b;border-radius:8px;padding:9px;cursor:pointer}
+button,input,select{font:inherit}
+button,select{background:#382650;color:white;border:1px solid #76569b;border-radius:8px;padding:9px;cursor:pointer}
 button:hover{background:#593b78}
+button:disabled{opacity:.5;cursor:not-allowed}
 .tools{display:grid;grid-template-columns:1fr 1fr;gap:7px}
 .tools button{width:100%}
 .wide{width:100%;margin-top:9px}
@@ -24,18 +26,80 @@ button:hover{background:#593b78}
 label{display:block;margin:12px 0 5px;font-size:13px}
 input{width:100%;padding:8px;border-radius:7px;background:#100c19;color:white;border:1px solid #76569b}
 input[type=color]{height:38px;padding:3px}
-#viewport{height:calc(100vh - 100px);min-height:450px;border:1px solid #49365f;border-radius:12px;overflow:hidden;position:relative}
-canvas{width:100%;height:100%;display:block}
-#status{position:absolute;bottom:10px;left:10px;background:#211832;padding:8px;border-radius:7px;font-size:12px;max-width:90%;pointer-events:none}
+select{width:100%;padding:10px}
+#viewport{height:calc(100vh - 100px);min-height:450px;border:1px solid #49365f;border-radius:12px;overflow:hidden;position:relative;touch-action:none}
+canvas{width:100%;height:100%;display:block;touch-action:none}
+#status{position:absolute;bottom:10px;left:10px;background:#211832;padding:8px;border-radius:7px;font-size:12px;max-width:90%;pointer-events:none;z-index:2}
 #objectList{display:grid;gap:6px;max-height:230px;overflow:auto}
 .object-item{text-align:left}
-.selected{background:#7548a5}
+.selected{background:#7548a5!important}
 .hint{font-size:12px;color:#c5b8d5;line-height:1.5}
-@media(max-width:850px){main{grid-template-columns:1fr}#viewport{grid-row:1;height:55vh;min-height:350px}}
+#touchControls{display:none;position:absolute;inset:0;pointer-events:none;z-index:3}
+#touchControls.visible{display:block}
+.touch-left,.touch-right{position:absolute;bottom:20px;pointer-events:auto;touch-action:none}
+.touch-left{left:15px}
+.touch-right{right:15px;display:flex;align-items:flex-end;gap:12px}
+.joystick{
+ width:125px;height:125px;border-radius:50%;
+ background:#ffffff20;border:2px solid #d8baff88;
+ position:relative;touch-action:none;user-select:none;
+}
+.joystick-knob{
+ width:48px;height:48px;border-radius:50%;
+ background:#b78be8;border:2px solid white;
+ position:absolute;left:50%;top:50%;
+ transform:translate(-50%,-50%);
+ pointer-events:none;
+}
+.touch-pad{display:grid;grid-template-columns:repeat(3,48px);grid-template-rows:repeat(2,48px);gap:5px;touch-action:none}
+.touch-pad button{padding:0;font-size:20px;background:#382650dd;touch-action:none;user-select:none}
+.touch-pad .up{grid-column:2;grid-row:1}
+.touch-pad .left{grid-column:1;grid-row:2}
+.touch-pad .down{grid-column:2;grid-row:2}
+.touch-pad .right{grid-column:3;grid-row:2}
+.touch-action{
+ min-width:70px;min-height:65px;border-radius:50%;
+ background:#7548a5e8;border:2px solid #e4ceff;
+ font-weight:bold;font-size:13px;touch-action:none;user-select:none;
+}
+.touch-settings{
+ position:absolute;top:12px;right:12px;width:150px;
+ background:#211832eF;border:1px solid #76569b;
+ border-radius:10px;padding:8px;pointer-events:auto;
+}
+.touch-settings label{margin:0 0 5px;font-size:11px}
+.touch-settings select{font-size:12px;padding:6px}
+#touchControls button:active{background:#9868c9}
+@media(max-width:850px){
+ main{grid-template-columns:1fr}
+ #viewport{grid-row:1;height:58vh;min-height:320px;max-height:650px}
+ .panel{padding:13px}
+ #objectList{max-height:180px}
+}
+@media(max-width:520px){
+ header{padding:13px}
+ h1{font-size:19px}
+ main{padding:8px;gap:8px}
+ #viewport{height:58svh;min-height:300px}
+ .tools{gap:6px}
+ button{min-height:42px}
+ .touch-left,.touch-right{bottom:15px}
+ .touch-left{left:10px}
+ .touch-right{right:10px;gap:8px}
+ .joystick{width:110px;height:110px}
+ .joystick-knob{width:43px;height:43px}
+ .touch-pad{grid-template-columns:repeat(3,43px);grid-template-rows:repeat(2,43px)}
+ .touch-action{min-width:62px;min-height:62px}
+ .touch-settings{top:8px;right:8px;width:135px}
+ #status{font-size:11px;bottom:7px;left:7px}
+}
+@media(hover:none) and (pointer:coarse){
+ button{touch-action:manipulation}
+}
 </style>
 </head>
-<body>
 
+<body>
 <header>
 <h1>🧊 Modélisateur 3D</h1>
 <a href="../index.html">← Accueil</a>
@@ -68,12 +132,41 @@ canvas{width:100%;height:100%;display:block}
 <h2 style="margin-top:22px">Objets</h2>
 <div id="objectList"></div>
 <p class="hint">Clique sur un objet pour le sélectionner. Utilise les poignées colorées pour le modifier.</p>
-<p class="hint">En mode jeu : ZQSD ou les flèches pour bouger. En première personne, clique dans la scène pour regarder avec la souris. Échap pour arrêter.</p>
+<p class="hint">En mode jeu : ZQSD ou les flèches pour bouger. Sur écran tactile, utilise le joystick ou les flèches affichées dans la scène.</p>
 </section>
 
 <section id="viewport">
 <canvas id="scene"></canvas>
 <div id="status">Chargement…</div>
+
+<div id="touchControls">
+  <div class="touch-settings">
+    <label for="touchMode">Commandes tactiles</label>
+    <select id="touchMode">
+      <option value="joystick">Joystick</option>
+      <option value="arrows">Flèches</option>
+    </select>
+  </div>
+
+  <div class="touch-left" id="joystickArea">
+    <div class="joystick" id="joystick">
+      <div class="joystick-knob" id="joystickKnob"></div>
+    </div>
+  </div>
+
+  <div class="touch-left" id="arrowsArea" style="display:none">
+    <div class="touch-pad">
+      <button class="up" data-key="z">▲</button>
+      <button class="left" data-key="q">◀</button>
+      <button class="down" data-key="s">▼</button>
+      <button class="right" data-key="d">▶</button>
+    </div>
+  </div>
+
+  <div class="touch-right">
+    <button class="touch-action" id="jumpButton">SAUTER</button>
+  </div>
+</div>
 </section>
 
 <section class="panel">
@@ -93,6 +186,7 @@ canvas{width:100%;height:100%;display:block}
 <hr style="border-color:#49365f">
 <h2>Commandes</h2>
 <p class="hint">Souris : tourner la vue<br>Molette : zoomer<br>Clic : sélectionner un objet</p>
+<p class="hint">Sur téléphone : glisse ton doigt dans la scène pour orienter la vue en première personne.</p>
 </section>
 </main>
 
@@ -114,11 +208,16 @@ import {GLTFExporter} from "three/addons/exporters/GLTFExporter.js";
 const canvas=document.querySelector("#scene");
 const viewport=document.querySelector("#viewport");
 const status=document.querySelector("#status");
+const touchControls=document.querySelector("#touchControls");
+const touchMode=document.querySelector("#touchMode");
+const joystick=document.querySelector("#joystick");
+const joystickKnob=document.querySelector("#joystickKnob");
+const jumpButton=document.querySelector("#jumpButton");
 
 const scene=new THREE.Scene();
 scene.background=new THREE.Color("#171222");
 
-const camera=new THREE.PerspectiveCamera(55,1,0.1,1000);
+const camera=new THREE.PerspectiveCamera(55,1,.1,1000);
 camera.position.set(7,6,9);
 
 const renderer=new THREE.WebGLRenderer({canvas,antialias:true});
@@ -127,6 +226,8 @@ renderer.shadowMap.enabled=true;
 
 const orbit=new OrbitControls(camera,renderer.domElement);
 orbit.enableDamping=true;
+orbit.touches.ONE=THREE.TOUCH.ROTATE;
+orbit.touches.TWO=THREE.TOUCH.DOLLY_ROTATE;
 
 scene.add(new THREE.HemisphereLight(0xffffff,0x554477,2));
 
@@ -163,10 +264,21 @@ let savedTarget=null;
 
 let playerYaw=0;
 let playerPitch=0;
+let playerVelocityY=0;
+let playerGrounded=true;
 
 const PLAYER_RADIUS=.38;
 const PLAYER_HEIGHT=2.9;
 const PLAYER_EYE_HEIGHT=2.35;
+const GRAVITY=18;
+const JUMP_POWER=7;
+
+let joystickPointer=null;
+let joystickX=0;
+let joystickY=0;
+let cameraTouchId=null;
+let lastTouchX=0;
+let lastTouchY=0;
 
 function resize(){
  const w=viewport.clientWidth;
@@ -275,6 +387,7 @@ window.addEventListener("keydown",e=>{
  if(gameRunning && ["ArrowUp","ArrowDown","ArrowLeft","ArrowRight"," "].includes(e.key))e.preventDefault();
  pressedKeys[e.key.toLowerCase()]=true;
  if(e.key==="Escape"&&gameRunning)stopGame();
+ if((e.key===" "||e.key==="Spacebar")&&gameRunning)jump();
 });
 
 window.addEventListener("keyup",e=>{
@@ -283,6 +396,7 @@ window.addEventListener("keyup",e=>{
 
 window.addEventListener("blur",()=>{
  Object.keys(pressedKeys).forEach(key=>pressedKeys[key]=false);
+ resetJoystick();
 });
 
 /* CONSTRUCTION DU PERSONNAGE */
@@ -366,6 +480,8 @@ function createPlayer(){
  player.position.set(0,0,3);
  playerYaw=0;
  player.rotation.y=playerYaw;
+ playerVelocityY=0;
+ playerGrounded=true;
  scene.add(player);
  status.textContent="Personnage 3D créé !";
 }
@@ -408,6 +524,95 @@ function movePlayer(dx,dz){
  }
 }
 
+/* SAUT */
+
+function jump(){
+ if(!gameRunning||!player||!playerGrounded)return;
+ playerVelocityY=JUMP_POWER;
+ playerGrounded=false;
+}
+
+jumpButton.addEventListener("pointerdown",e=>{
+ e.preventDefault();
+ jump();
+});
+
+/* COMMANDES TACTILES */
+
+function setTouchMode(){
+ const joystickMode=touchMode.value==="joystick";
+ document.querySelector("#joystickArea").style.display=joystickMode?"block":"none";
+ document.querySelector("#arrowsArea").style.display=joystickMode?"none":"block";
+}
+
+touchMode.addEventListener("change",setTouchMode);
+
+function resetJoystick(){
+ joystickPointer=null;
+ joystickX=0;
+ joystickY=0;
+ joystickKnob.style.left="50%";
+ joystickKnob.style.top="50%";
+}
+
+function updateJoystick(e){
+ const rect=joystick.getBoundingClientRect();
+ const centerX=rect.left+rect.width/2;
+ const centerY=rect.top+rect.height/2;
+ let x=e.clientX-centerX;
+ let y=e.clientY-centerY;
+ const max=rect.width*.34;
+ const length=Math.hypot(x,y);
+
+ if(length>max){
+  x=x/length*max;
+  y=y/length*max;
+ }
+
+ joystickX=x/max;
+ joystickY=y/max;
+
+ joystickKnob.style.left=`calc(50% + ${x}px)`;
+ joystickKnob.style.top=`calc(50% + ${y}px)`;
+}
+
+joystick.addEventListener("pointerdown",e=>{
+ if(!gameRunning||touchMode.value!=="joystick")return;
+ e.preventDefault();
+ joystickPointer=e.pointerId;
+ joystick.setPointerCapture(e.pointerId);
+ updateJoystick(e);
+});
+
+joystick.addEventListener("pointermove",e=>{
+ if(e.pointerId!==joystickPointer)return;
+ updateJoystick(e);
+});
+
+joystick.addEventListener("pointerup",e=>{
+ if(e.pointerId===joystickPointer)resetJoystick();
+});
+joystick.addEventListener("pointercancel",resetJoystick);
+joystick.addEventListener("lostpointercapture",resetJoystick);
+
+document.querySelectorAll(".touch-pad button").forEach(button=>{
+ const key=button.dataset.key;
+
+ button.addEventListener("pointerdown",e=>{
+  if(!gameRunning)return;
+  e.preventDefault();
+  button.setPointerCapture(e.pointerId);
+  pressedKeys[key]=true;
+ });
+
+ function release(){
+  pressedKeys[key]=false;
+ }
+ button.addEventListener("pointerup",release);
+ button.addEventListener("pointercancel",release);
+ button.addEventListener("lostpointercapture",release);
+});
+
 /* PREMIÈRE PERSONNE */
 
 function toggleView(){
@@ -419,7 +624,7 @@ function toggleView(){
 
  if(firstPerson){
   button.textContent="👁 Vue troisième personne";
-  status.textContent="Première personne : clique dans la scène pour regarder avec la souris.";
+  status.textContent="Première personne : glisse ton doigt ou utilise la souris pour regarder.";
  }else{
   document.exitPointerLock?.();
   button.textContent="👁 Vue première personne";
@@ -428,7 +633,7 @@ function toggleView(){
 }
 
 canvas.addEventListener("click",()=>{
- if(gameRunning&&firstPerson){
+ if(gameRunning&&firstPerson&&!("ontouchstart" in window)){
   canvas.requestPointerLock?.();
  }
 });
@@ -438,9 +643,36 @@ document.addEventListener("mousemove",e=>{
 
  playerYaw-=e.movementX*.002;
  playerPitch-=e.movementY*.002;
-
  playerPitch=Math.max(-1.35,Math.min(1.35,playerPitch));
 });
+
+/* ROTATION DE CAMÉRA AU DOIGT EN PREMIÈRE PERSONNE */
+
+canvas.addEventListener("pointerdown",e=>{
+ if(!gameRunning||!firstPerson||e.pointerType==="mouse")return;
+ cameraTouchId=e.pointerId;
+ lastTouchX=e.clientX;
+ lastTouchY=e.clientY;
+});
+
+canvas.addEventListener("pointermove",e=>{
+ if(e.pointerId!==cameraTouchId||!gameRunning||!firstPerson)return;
+
+ const dx=e.clientX-lastTouchX;
+ const dy=e.clientY-lastTouchY;
+ lastTouchX=e.clientX;
+ lastTouchY=e.clientY;
+
+ playerYaw-=dx*.004;
+ playerPitch-=dy*.004;
+ playerPitch=Math.max(-1.35,Math.min(1.35,playerPitch));
+});
+
+function stopCameraTouch(e){
+ if(e.pointerId===cameraTouchId)cameraTouchId=null;
+}
+canvas.addEventListener("pointerup",stopCameraTouch);
+canvas.addEventListener("pointercancel",stopCameraTouch);
 
 /* MODE JEU */
 
@@ -454,6 +686,8 @@ function startGame(){
  firstPerson=false;
  playerYaw=player.rotation.y;
  playerPitch=0;
+ playerVelocityY=0;
+ playerGrounded=true;
 
  transform.detach();
  orbit.enabled=false;
@@ -463,7 +697,10 @@ function startGame(){
  document.querySelector("#viewMode").style.display="block";
  document.querySelector("#viewMode").textContent="👁 Vue première personne";
 
- status.textContent="Mode jeu : ZQSD ou flèches pour bouger.";
+ touchControls.classList.add("visible");
+ setTouchMode();
+
+ status.textContent="Mode jeu : clavier, joystick ou flèches tactiles.";
 }
 
 function stopGame(){
@@ -479,6 +716,10 @@ function stopGame(){
  }
 
  Object.keys(pressedKeys).forEach(key=>pressedKeys[key]=false);
+ resetJoystick();
+ cameraTouchId=null;
+
+ touchControls.classList.remove("visible");
 
  document.querySelector("#playGame").style.display="block";
  document.querySelector("#stopGame").style.display="none";
@@ -487,21 +728,28 @@ function stopGame(){
  status.textContent="Mode création.";
 }
 
-function updatePlayer(){
+function updatePlayer(delta){
  if(!gameRunning||!player)return;
 
- const forward=pressedKeys["z"]||pressedKeys["arrowup"];
- const backward=pressedKeys["s"]||pressedKeys["arrowdown"];
- const left=pressedKeys["q"]||pressedKeys["arrowleft"];
- const right=pressedKeys["d"]||pressedKeys["arrowright"];
+ let forward=pressedKeys["z"]||pressedKeys["arrowup"];
+ let backward=pressedKeys["s"]||pressedKeys["arrowdown"];
+ let left=pressedKeys["q"]||pressedKeys["arrowleft"];
+ let right=pressedKeys["d"]||pressedKeys["arrowright"];
+
+ if(touchMode.value==="joystick"){
+  forward=forward||joystickY<-.2;
+  backward=backward||joystickY>.2;
+  left=left||joystickX<-.2;
+  right=right||joystickX>.2;
+ }else{
+  // Les flèches tactiles utilisent les mêmes touches que ZQSD.
+ }
 
  let dx=0;
  let dz=0;
 
  if(forward)dz-=1;
  if(backward)dz+=1;
-
- // Gauche et droite corrigées.
  if(left)dx-=1;
  if(right)dx+=1;
 
@@ -518,9 +766,22 @@ function updatePlayer(){
   const worldX=dx*cos+dz*sin;
   const worldZ=-dx*sin+dz*cos;
 
-  movePlayer(worldX*.09,worldZ*.09);
+  const speed=4.5*delta;
+  movePlayer(worldX*speed,worldZ*speed);
 
   player.rotation.y=playerYaw+Math.atan2(dx,-dz);
+ }
+
+ // Gravité et saut.
+ if(!playerGrounded){
+  playerVelocityY-=GRAVITY*delta;
+  player.position.y+=playerVelocityY*delta;
+
+  if(player.position.y<=0){
+   player.position.y=0;
+   playerVelocityY=0;
+   playerGrounded=true;
+  }
  }
 
  const time=performance.now()*.012;
@@ -664,11 +925,17 @@ document.querySelector("#export").onclick=()=>{
 
 /* BOUCLE PRINCIPALE */
 
+let previousTime=performance.now();
+
 function animate(){
  requestAnimationFrame(animate);
 
+ const now=performance.now();
+ const delta=Math.min((now-previousTime)/1000,.05);
+ previousTime=now;
+
  if(gameRunning){
-  updatePlayer();
+  updatePlayer(delta);
  }else{
   orbit.update();
  }
