@@ -7,6 +7,7 @@
   <meta name="theme-color" content="#09070f">
   <title>bebouse42 · mes sites</title>
   <link rel="stylesheet" href="theme.css">
+
   <style>
     .home-main {
       width: min(100% - 48px, 1160px);
@@ -58,35 +59,6 @@
       padding-bottom: 88px;
     }
 
-    .contact-section {
-      scroll-margin-top: 88px;
-      padding: 0 0 64px;
-    }
-
-    .contact-card {
-      display: grid;
-      grid-template-columns: 1fr auto;
-      align-items: center;
-      gap: 24px;
-      min-height: 150px;
-      padding: clamp(24px, 4vw, 36px);
-      border: 1px solid var(--line);
-      border-radius: 22px;
-      background: linear-gradient(145deg, rgb(25 19 38 / 95%), var(--surface));
-    }
-
-    .contact-card h2 {
-      margin: 6px 0 0;
-      font-size: clamp(1.8rem, 4vw, 2.5rem);
-      letter-spacing: -0.04em;
-    }
-
-    .contact-email {
-      font-size: clamp(1rem, 2.5vw, 1.25rem);
-      font-weight: 750;
-      word-break: break-word;
-    }
-
     .featured {
       display: flex;
       min-height: 270px;
@@ -134,6 +106,143 @@
       min-height: 40px;
       padding: 0 12px;
       font-size: 0.82rem;
+    }
+
+    .contact-section {
+      scroll-margin-top: 88px;
+      padding: 0 0 72px;
+    }
+
+    .contact-card {
+      padding: clamp(24px, 4vw, 36px);
+      border: 1px solid var(--line);
+      border-radius: 22px;
+      background: linear-gradient(145deg, rgb(25 19 38 / 95%), var(--surface));
+      box-shadow: 0 24px 70px rgb(0 0 0 / 24%);
+    }
+
+    .contact-card h2 {
+      margin: 6px 0 10px;
+      font-size: clamp(1.8rem, 4vw, 2.5rem);
+      letter-spacing: -0.04em;
+    }
+
+    .contact-intro {
+      margin: 0 0 26px;
+      color: var(--muted);
+      line-height: 1.6;
+    }
+
+    .feedback-form {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 18px;
+    }
+
+    .feedback-field {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .feedback-field.full {
+      grid-column: 1 / -1;
+    }
+
+    .feedback-field label {
+      font-weight: 700;
+      font-size: 0.94rem;
+    }
+
+    .feedback-field input,
+    .feedback-field select,
+    .feedback-field textarea {
+      width: 100%;
+      box-sizing: border-box;
+      min-height: 46px;
+      padding: 12px 14px;
+      border: 1px solid var(--line-strong);
+      border-radius: 12px;
+      background: var(--background);
+      color: var(--text);
+      font: inherit;
+      outline: none;
+    }
+
+    .feedback-field textarea {
+      min-height: 145px;
+      resize: vertical;
+    }
+
+    .feedback-field input:focus,
+    .feedback-field select:focus,
+    .feedback-field textarea:focus {
+      border-color: #b49aff;
+      box-shadow: 0 0 0 3px rgb(180 154 255 / 15%);
+    }
+
+    .feedback-field input::placeholder,
+    .feedback-field textarea::placeholder {
+      color: var(--faint);
+    }
+
+    .feedback-submit {
+      min-height: 48px;
+      padding: 0 22px;
+      border: 0;
+      border-radius: 12px;
+      background: var(--gradient);
+      color: var(--background);
+      font: inherit;
+      font-weight: 800;
+      cursor: pointer;
+      transition: transform 180ms ease, opacity 180ms ease;
+    }
+
+    .feedback-submit:hover {
+      transform: translateY(-2px);
+    }
+
+    .feedback-submit:disabled {
+      opacity: 0.6;
+      cursor: wait;
+      transform: none;
+    }
+
+    .feedback-status {
+      grid-column: 1 / -1;
+      margin: 0;
+      padding: 12px 14px;
+      border-radius: 12px;
+      line-height: 1.5;
+    }
+
+    .feedback-status.success {
+      color: #bbf7d0;
+      background: rgb(34 197 94 / 12%);
+      border: 1px solid rgb(34 197 94 / 30%);
+    }
+
+    .feedback-status.error {
+      color: #fecaca;
+      background: rgb(239 68 68 / 12%);
+      border: 1px solid rgb(239 68 68 / 30%);
+    }
+
+    .feedback-note {
+      margin: 16px 0 0;
+      color: var(--faint);
+      font-size: 0.85rem;
+      line-height: 1.5;
+    }
+
+    /* Champ anti-spam invisible */
+    .feedback-honey {
+      position: absolute;
+      left: -10000px;
+      width: 1px;
+      height: 1px;
+      overflow: hidden;
     }
 
     .admin-dialog {
@@ -217,13 +326,16 @@
         padding-bottom: 56px;
       }
 
-      .contact-card {
-        grid-template-columns: 1fr;
-        gap: 14px;
-      }
-
       .featured {
         min-height: 240px;
+      }
+
+      .feedback-form {
+        grid-template-columns: 1fr;
+      }
+
+      .feedback-field.full {
+        grid-column: auto;
       }
     }
   </style>
@@ -239,6 +351,7 @@
 
       <div class="site-nav-links">
         <a href="#sites">Mes sites</a>
+        <a href="#contact">Avis</a>
       </div>
 
       <div class="site-actions">
@@ -296,7 +409,6 @@
           </div>
         </article>
 
-        <!-- NOUVEAU PROJET : MODÉLISATEUR 3D -->
         <article class="featured" aria-labelledby="modelisateur-title">
           <p class="eyebrow">🌍 Création 3D</p>
           <h2 id="modelisateur-title">Modélisateur 3D</h2>
@@ -313,13 +425,91 @@
       </div>
     </section>
 
+    <!-- FORMULAIRE D'AVIS -->
     <section class="contact-section" id="contact" aria-labelledby="contact-heading">
       <div class="contact-card">
-        <div>
-          <p class="eyebrow">Une question ou une idée ?</p>
-          <h2 id="contact-heading">Me contacter</h2>
-        </div>
-        <div class="contact-email">bebouse.programmation@gmail.com</div>
+        <p class="eyebrow">Ton avis compte !</p>
+        <h2 id="contact-heading">Une idée, un bug ou une suggestion ?</h2>
+        <p class="contact-intro">
+          Tu peux m'envoyer un message directement depuis ce formulaire.
+          Les messages seront envoyés à mon adresse e-mail.
+        </p>
+
+        <form class="feedback-form" id="feedback-form">
+          <div class="feedback-field">
+            <label for="feedback-type">Type de message *</label>
+            <select id="feedback-type" name="type" required>
+              <option value="">Choisir une catégorie</option>
+              <option value="Suggestion d'amélioration">Suggestion d'amélioration</option>
+              <option value="Bug">Signaler un bug</option>
+              <option value="Avis">Donner mon avis</option>
+              <option value="Autre">Autre</option>
+            </select>
+          </div>
+
+          <div class="feedback-field">
+            <label for="feedback-project">Projet concerné</label>
+            <select id="feedback-project" name="projet">
+              <option value="Tous les projets">Tous les projets</option>
+              <option value="Page d'accueil">Page d'accueil</option>
+              <option value="Jeux en vedette">Jeux en vedette</option>
+              <option value="IH">IH</option>
+              <option value="Modélisateur 3D">Modélisateur 3D</option>
+              <option value="Autre">Autre</option>
+            </select>
+          </div>
+
+          <div class="feedback-field">
+            <label for="feedback-pseudo">Ton pseudo (facultatif)</label>
+            <input
+              id="feedback-pseudo"
+              name="pseudo"
+              type="text"
+              maxlength="60"
+              placeholder="Ton pseudo"
+            >
+          </div>
+
+          <div class="feedback-field">
+            <label for="feedback-email">Ton e-mail (facultatif)</label>
+            <input
+              id="feedback-email"
+              name="email"
+              type="email"
+              maxlength="150"
+              placeholder="Pour recevoir une réponse"
+            >
+          </div>
+
+          <div class="feedback-field full">
+            <label for="feedback-message">Ton message *</label>
+            <textarea
+              id="feedback-message"
+              name="message"
+              maxlength="3000"
+              required
+              placeholder="Écris ton message ici..."
+            ></textarea>
+          </div>
+
+          <!-- Champ anti-spam : ne pas remplir -->
+          <div class="feedback-honey" aria-hidden="true">
+            <label for="feedback-website">Ne pas remplir</label>
+            <input id="feedback-website" name="website" type="text" tabindex="-1" autocomplete="off">
+          </div>
+
+          <div class="feedback-field full">
+            <button class="feedback-submit" id="feedback-submit" type="submit">
+              Envoyer mon message →
+            </button>
+          </div>
+
+          <p class="feedback-status" id="feedback-status" role="status" aria-live="polite" hidden></p>
+        </form>
+
+        <p class="feedback-note">
+          Les champs marqués d'une * sont obligatoires. Ton e-mail est facultatif.
+        </p>
       </div>
     </section>
   </main>
@@ -356,6 +546,75 @@
     window.addEventListener("pageshow", allerAuContact);
     window.addEventListener("hashchange", allerAuContact);
 
+    // ENVOI DU FORMULAIRE
+    const URL_FORMULAIRE =
+      "https://script.google.com/macros/s/AKfycbylEJfYwDv8kcpRYax3mO4v79JIuRLv2FtClxSd2AV3r7VUZ7sLurRhrKJn_QzAUI-0eA/exec";
+
+    const formulaireAvis = document.querySelector("#feedback-form");
+    const boutonEnvoi = document.querySelector("#feedback-submit");
+    const statutAvis = document.querySelector("#feedback-status");
+
+    formulaireAvis.addEventListener("submit", async (event) => {
+      event.preventDefault();
+
+      if (!formulaireAvis.reportValidity()) return;
+
+      const donnees = {
+        type: document.querySelector("#feedback-type").value,
+        projet: document.querySelector("#feedback-project").value,
+        pseudo: document.querySelector("#feedback-pseudo").value.trim(),
+        email: document.querySelector("#feedback-email").value.trim(),
+        message: document.querySelector("#feedback-message").value.trim(),
+        website: document.querySelector("#feedback-website").value
+      };
+
+      if (!donnees.message) {
+        afficherStatutAvis("Écris un message avant de l'envoyer.", "error");
+        return;
+      }
+
+      boutonEnvoi.disabled = true;
+      boutonEnvoi.textContent = "Envoi en cours...";
+      statutAvis.hidden = true;
+
+      try {
+        await fetch(URL_FORMULAIRE, {
+          method: "POST",
+          mode: "no-cors",
+          headers: {
+            "Content-Type": "text/plain;charset=utf-8"
+          },
+          body: JSON.stringify(donnees)
+        });
+
+        formulaireAvis.reset();
+
+        afficherStatutAvis(
+          "Ta demande d'envoi a été transmise. Vérifie que le message arrive bien dans la boîte e-mail.",
+          "success"
+        );
+
+      } catch (erreur) {
+        console.error("Erreur lors de l'envoi du formulaire :", erreur);
+
+        afficherStatutAvis(
+          "Impossible de transmettre le message. Vérifie ta connexion et réessaie.",
+          "error"
+        );
+
+      } finally {
+        boutonEnvoi.disabled = false;
+        boutonEnvoi.textContent = "Envoyer mon message →";
+      }
+    });
+
+    function afficherStatutAvis(message, type) {
+      statutAvis.textContent = message;
+      statutAvis.className = "feedback-status " + type;
+      statutAvis.hidden = false;
+    }
+
+    // MODE ADMINISTRATEUR
     const CLE_MODE_ADMIN = "modeAdminActif";
 
     const boutonAdmin = document.querySelector("#admin-toggle");
@@ -367,7 +626,8 @@
     const champMotDePasse = document.querySelector("#admin-password");
     const erreurMotDePasse = document.querySelector("#admin-error");
 
-    const empreinteMotDePasse = "e037796fe58257f528d57cffe4f2237d7325d6fd59c73fdd07edadf167bdfc4c";
+    const empreinteMotDePasse =
+      "e037796fe58257f528d57cffe4f2237d7325d6fd59c73fdd07edadf167bdfc4c";
 
     function actualiserLienCategorie() {
       const adminActif = localStorage.getItem(CLE_MODE_ADMIN) === "true";
