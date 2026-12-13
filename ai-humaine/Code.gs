@@ -20,3 +20,6 @@ function doPost(e) {
 
   return ContentService.createTextOutput("ok");
 }
+function autoriserEnvoiEmail() {
+  MailApp.getRemainingDailyQuota();
+}
