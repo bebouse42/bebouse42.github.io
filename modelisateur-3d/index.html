@@ -1,4 +1,3 @@
-
 <!DOCTYPE html>
 <html lang="fr">
 <head>
@@ -117,8 +116,19 @@ canvas{width:100%;height:100%;display:block;touch-action:none}
 <button data-library="rock">🪨 Rocher</button>
 <button data-library="table">🪑 Table</button>
 <button data-library="chest">📦 Coffre</button>
+<button data-library="coin">🪙 Pièce</button>
+<button data-library="portal">🌀 Portail</button>
 </div>
 
+<h2 style="margin-top:22px">🏔️ Terrain</h2>
+<p class="hint">Ajoute un paysage avec différentes formes.</p>
+<div class="tools">
+<button data-terrain="flat">Plat</button><button data-terrain="hills">Collines</button>
+<button data-terrain="mountains">Montagnes</button><button data-terrain="island">Île</button>
+</div>
+<h2 style="margin-top:22px">🌦️ Météo et ambiance</h2>
+<label for="weather">Météo</label><select id="weather"><option value="clear">☀️ Soleil</option><option value="rain">🌧️ Pluie</option><option value="snow">❄️ Neige</option><option value="fog">🌫️ Brouillard</option></select>
+<label for="ambience">Ambiance</label><select id="ambience"><option value="day">🌞 Journée</option><option value="sunset">🌇 Coucher de soleil</option><option value="night">🌙 Nuit</option></select>
 <h2 style="margin-top:22px">Modifier</h2>
 <div class="tools">
 <button data-mode="translate">Déplacer</button>
@@ -133,12 +143,17 @@ canvas{width:100%;height:100%;display:block;touch-action:none}
 <button id="viewMode" class="wide" style="display:none">👁 Vue première personne</button>
 <button id="stopGame" class="wide" style="display:none">■ Arrêter le jeu</button>
 
+<h2 style="margin-top:22px">🎨 Personnage</h2>
+<label for="skinColor">Peau</label><input id="skinColor" type="color" value="#f0bd91">
+<label for="clothesColor">Vêtements</label><input id="clothesColor" type="color" value="#7548bd">
+<label for="pantsColor">Pantalon</label><input id="pantsColor" type="color" value="#303b75">
+<label for="hairColor">Cheveux</label><input id="hairColor" type="color" value="#352319">
+<label for="animationMode">Animation</label><select id="animationMode"><option value="auto">Automatique</option><option value="walk">Marche</option><option value="run">Course</option><option value="dance">Danse</option><option value="idle">Repos</option></select>
 <h2 style="margin-top:22px">Objets</h2>
 <div id="objectList"></div>
 <p class="hint">Clique sur un objet pour le sélectionner. Utilise les poignées colorées pour le modifier.</p>
-<p class="hint">En mode jeu : ZQSD ou les flèches pour bouger. Sur écran tactile, utilise le joystick ou les flèches.</p>
+<p class="hint">En mode jeu : ZQSD ou les flèches pour bouger. E permet d’interagir avec les coffres, pièces et portails. Sur écran tactile, utilise le joystick ou les flèches.</p>
 </section>
-
 <section id="viewport">
 <canvas id="scene"></canvas>
 <div id="status">Chargement…</div>
@@ -240,12 +255,17 @@ light.position.set(6,10,7);
 light.castShadow=true;
 scene.add(light);
 scene.add(new THREE.GridHelper(30,30,0x8068ad,0x3a3150));
-
-const transform=new TransformControls(camera,renderer.domElement);
+ const transform=new TransformControls(camera,renderer.domElement);
 scene.add(transform);
 transform.addEventListener("dragging-changed",e=>orbit.enabled=!e.value);
 
 const objects=[];
+let weatherParticles=null;
+let weatherKind="clear";
+let ambienceKind="day";
+let characterMaterials={skin:null,clothes:null,pants:null,hair:null};
+let animationMode="auto";
+let gameMessage="";
 let selected=null;
 let number=1;
 
@@ -291,7 +311,9 @@ const libraryInfo={
  car:{name:"Voiture",color:"#e04455",y:0},
  rock:{name:"Rocher",color:"#777777",y:0},
  table:{name:"Table",color:"#a66b3f",y:0},
- chest:{name:"Coffre",color:"#b87936",y:0}
+ chest:{name:"Coffre",color:"#b87936",y:0},
+ coin:{name:"Pièce",color:"#f4cf45",y:0},
+ portal:{name:"Portail",color:"#8b5cf6",y:0}
 };
 
 /* CRÉATION DES OBJETS DE LA BIBLIOTHÈQUE */
@@ -310,82 +332,58 @@ function makePart(group,geo,color,x,y,z){
 function makeLibraryObject(type,color){
  const group=new THREE.Group();
  const info=libraryInfo[type];
- const mainColor=color||info.color;
+ group.name=info.name;
+ group.userData.kind=type;
+ group.userData.color=color||info.color;
 
  if(type==="tree"){
-  makePart(group,new THREE.CylinderGeometry(.16,.22,1.3,10),"#75452a",0,.65,0);
-  makePart(group,new THREE.ConeGeometry(.85,1.7,10),mainColor,0,1.9,0);
-  makePart(group,new THREE.ConeGeometry(.65,1.3,10),mainColor,0,2.65,0);
+  makePart(group,new THREE.CylinderGeometry(.18,.25,1.5,8),"#75452a",0,.75,0);
+  makePart(group,new THREE.ConeGeometry(1.1,2.4,9),color||"#269447",0,2.2,0);
  }
  else if(type==="house"){
-  // Murs de la maison
-  makePart(group,new THREE.BoxGeometry(2,1.5,2),mainColor,0,.75,0);
-
-  // Toit à deux pans inclinés
-  const roofColor="#8c3949";
-  const roofLength=1.65;
-  const roofWidth=2.5;
-  const roofHeight=.95;
-  const roofAngle=Math.atan2(roofHeight,1.3);
-
-  // Pan gauche : il monte vers le centre du toit
-  const leftRoof=makePart(
-   group,
-   new THREE.BoxGeometry(roofLength,.14,roofWidth),
-   roofColor,
-   -roofLength/2,
-   1.975,
-   0
-  );
-  leftRoof.rotation.z=roofAngle;
-
-  // Pan droit : il monte vers le centre du toit
-  const rightRoof=makePart(
-   group,
-   new THREE.BoxGeometry(roofLength,.14,roofWidth),
-   roofColor,
-   roofLength/2,
-   1.975,
-   0
-  );
-  rightRoof.rotation.z=-roofAngle;
-
-  // Porte
-  makePart(group,new THREE.BoxGeometry(.48,.85,.08),"#573b2b",0,.43,1.04);
-
-  // Fenêtres
-  makePart(group,new THREE.BoxGeometry(.4,.4,.08),"#a9d8ee",-.62,1,1.04);
-  makePart(group,new THREE.BoxGeometry(.4,.4,.08),"#a9d8ee",.62,1,1.04);
+  makePart(group,new THREE.BoxGeometry(2,1.8,2),color||"#d69b58",0,.9,0);
+  makePart(group,new THREE.ConeGeometry(1.55,1.1,4), "#7b354b",0,2.35,0);
+  makePart(group,new THREE.BoxGeometry(.55,.9,.08),"#573b2d",0,.45,1.04);
+  makePart(group,new THREE.BoxGeometry(.45,.45,.08),"#9ed9ef",-.65,1.15,1.04);
+  makePart(group,new THREE.BoxGeometry(.45,.45,.08),"#9ed9ef",.65,1.15,1.04);
  }
  else if(type==="car"){
-  makePart(group,new THREE.BoxGeometry(2.1,.55,1.1),mainColor,0,.58,0);
-  makePart(group,new THREE.BoxGeometry(1.1,.55,.9),"#8fc9e8",-.12,1.08,0);
-  for(const x of [-.68,.68]){
+  makePart(group,new THREE.BoxGeometry(2.2,.65,1.15),color||"#e04455",0,.65,0);
+  makePart(group,new THREE.BoxGeometry(1.15,.65,.95),"#8ec9e8",0,1.25,0);
+  for(const x of [-.7,.7]){
    for(const z of [-.58,.58]){
-    makePart(group,new THREE.CylinderGeometry(.25,.25,.16,20),"#25202d",x,.28,z).rotation.x=Math.PI/2;
+    makePart(group,new THREE.CylinderGeometry(.28,.28,.16,16),"#222222",x,.3,z).rotation.x=Math.PI/2;
    }
   }
  }
  else if(type==="rock"){
-  const rock=makePart(group,new THREE.DodecahedronGeometry(.8,1),mainColor,0,.55,0);
+  const rock=makePart(group,new THREE.DodecahedronGeometry(.8,1),color||"#777777",0,.55,0);
   rock.scale.set(1.2,.8,1);
  }
  else if(type==="table"){
-  makePart(group,new THREE.BoxGeometry(1.8,.18,1.2),mainColor,0,1,0);
+  makePart(group,new THREE.BoxGeometry(1.8,.18,1.2),color||"#a66b3f",0,1,0);
   for(const x of [-.72,.72]){
    for(const z of [-.42,.42]){
-    makePart(group,new THREE.BoxGeometry(.16,.9,.16),"#69452f",x,.48,z);
+    makePart(group,new THREE.BoxGeometry(.14,1,.14),"#75452a",x,.5,z);
    }
   }
  }
  else if(type==="chest"){
-  makePart(group,new THREE.BoxGeometry(1.2,.65,.8),mainColor,0,.4,0);
-  makePart(group,new THREE.BoxGeometry(1.24,.18,.84),"#704321",0,.82,0);
-  makePart(group,new THREE.BoxGeometry(.16,.25,.06),"#e6c45b",0,.55,.43);
+  makePart(group,new THREE.BoxGeometry(1.2,.65,.8),color||"#b87936",0,.45,0);
+  makePart(group,new THREE.BoxGeometry(1.25,.25,.85),"#d69b58",0,.9,0);
+  makePart(group,new THREE.BoxGeometry(.15,.3,.08),"#f4cf45",0,.65,.45);
+  group.userData.open=false;
  }
- group.userData.kind=type;
- group.userData.color=mainColor;
- group.name=info.name;
+ else if(type==="coin"){
+  const coin=makePart(group,new THREE.CylinderGeometry(.48,.48,.12,32),color||"#f4cf45",0,.65,0);
+  coin.rotation.x=Math.PI/2;
+  group.userData.collected=false;
+ }
+ else if(type==="portal"){
+  const ring=makePart(group,new THREE.TorusGeometry(.8,.13,12,40),color||"#8b5cf6",0,1.2,0);
+  ring.rotation.y=Math.PI/2;
+  group.userData.portal=true;
+ }
  return group;
 }
 
@@ -393,39 +391,34 @@ function makeObject(type,color){
  if(libraryInfo[type])return makeLibraryObject(type,color);
  const mesh=new THREE.Mesh(
   geometry(type),
-  new THREE.MeshStandardMaterial({
-   color:color||(type==="ground"?"#626078":"#9b75e8"),
-   roughness:.65
-  })
+  new THREE.MeshStandardMaterial({color:color||"#9b75e8",roughness:.7})
  );
+ mesh.name=type==="ground"?"Sol":type==="sphere"?"Sphère":type==="cylinder"?"Cylindre":"Cube";
  mesh.userData.kind=type;
- mesh.userData.color=color||(type==="ground"?"#626078":"#9b75e8");
+ mesh.userData.color=color||"#9b75e8";
  mesh.castShadow=true;
  mesh.receiveShadow=true;
  return mesh;
 }
 
 function addObject(type){
- const names={cube:"Cube",sphere:"Sphère",cylinder:"Cylindre",ground:"Sol"};
  const mesh=makeObject(type);
- mesh.name=names[type]+" "+number++;
- mesh.position.y=type==="ground"?-.15:.8;
+ mesh.position.set(0,type==="ground"?-.1:.8,0);
  scene.add(mesh);
  objects.push(mesh);
  select(mesh);
- refreshList();
- status.textContent=mesh.name+" ajouté !";
+ status.textContent=mesh.name+" ajouté.";
+ number++;
 }
 
 function addLibraryObject(type){
  const mesh=makeObject(type);
- mesh.name=libraryInfo[type].name+" "+number++;
  mesh.position.set(0,0,0);
  scene.add(mesh);
  objects.push(mesh);
  select(mesh);
- refreshList();
- status.textContent=mesh.name+" ajouté à la bibliothèque de ta scène !";
+ status.textContent=mesh.name+" ajouté à la scène.";
+ number++;
 }
 
 document.querySelector("#cube").onclick=()=>addObject("cube");
@@ -436,12 +429,45 @@ document.querySelectorAll("[data-library]").forEach(button=>{
  button.onclick=()=>addLibraryObject(button.dataset.library);
 });
 
-function getObjectColor(mesh){
- if(mesh.userData.color)return mesh.userData.color;
- let color="#9b75e8";
- mesh.traverse(child=>{
-  if(child.isMesh){color="#"+child.material.color.getHexString();}
+/* TERRAIN */
+function addTerrain(kind){
+ const size=24,segments=70;
+ const geo=new THREE.PlaneGeometry(size,size,segments,segments);
+ geo.rotateX(-Math.PI/2);
+ const positions=geo.attributes.position;
+ for(let i=0;i<positions.count;i++){
+  const x=positions.getX(i),z=positions.getZ(i);
+  let y=0;
+  if(kind==="hills")y=Math.sin(x*.45)*Math.cos(z*.4)*1.1;
+  if(kind==="mountains")y=Math.abs(Math.sin(x*.32)*Math.cos(z*.3))*3;
+  if(kind==="island"){
+   const distance=Math.sqrt(x*x+z*z);
+   y=Math.max(0,2.5-distance*.22)+Math.sin(x*.5)*Math.cos(z*.5)*.25;
+  }
+  positions.setY(i,y);
+ }
+ geo.computeVertexNormals();
+ const material=new THREE.MeshStandardMaterial({
+  color:kind==="mountains"?"#777777":kind==="island"?"#42a66b":"#398b4e",
+  roughness:1,side:THREE.DoubleSide
  });
+ const terrain=new THREE.Mesh(geo,material);
+ terrain.name="Terrain "+kind;
+ terrain.userData.kind="terrain";
+ terrain.userData.color=material.color.getHexString();
+ terrain.receiveShadow=true;
+ terrain.castShadow=true;
+ scene.add(terrain);
+ objects.push(terrain);
+ select(terrain);
+ status.textContent="Terrain ajouté.";
+}
+document.querySelectorAll("[data-terrain]").forEach(b=>b.onclick=()=>addTerrain(b.dataset.terrain));
+
+function getObjectColor(mesh){
+ if(mesh.userData.color)return "#"+String(mesh.userData.color).replace("#","");
+ let color="#9b75e8";
+ mesh.traverse(child=>{if(child.isMesh&&child.material&&child.material.color)color="#"+child.material.color.getHexString();});
  return color;
 }
 
@@ -551,7 +577,9 @@ function createPlayer(){
  const clothes=new THREE.MeshStandardMaterial({color:"#7548bd"});
  const pants=new THREE.MeshStandardMaterial({color:"#303b75"});
  const shoes=new THREE.MeshStandardMaterial({color:"#25202d"});
- const hair=new THREE.MeshStandardMaterial({color:"#352319"});
+ const hair=new THREE.MeshStandardMaterial({color:document.querySelector("#hairColor").value});
+ skin.color.set(document.querySelector("#skinColor").value);clothes.color.set(document.querySelector("#clothesColor").value);pants.color.set(document.querySelector("#pantsColor").value);
+ characterMaterials={skin,clothes,pants,hair};
 
  function part(geo,material,x,y,z){
   const mesh=new THREE.Mesh(geo,material);
@@ -585,8 +613,7 @@ function createPlayer(){
  scene.add(player);
  status.textContent="Personnage 3D créé !";
 }
-
-/* COLLISIONS */
+ /* COLLISIONS */
 function collidesAt(x,z){
  const box=new THREE.Box3();
  for(const object of objects){
@@ -725,12 +752,96 @@ function stopGame(){
  document.querySelector("#viewMode").style.display="none";
  status.textContent="Mode création.";
 }
+function interact(){
+ if(!gameRunning||!player)return;
+ let nearest=null,best=2.5;
+ for(const object of objects){
+  if(!object.userData.interactive)continue;
+  const d=object.position.distanceTo(player.position);
+  if(d<best){best=d;nearest=object;}
+ }
+ if(!nearest){
+  status.textContent="Approche-toi d'un coffre, d'une pièce ou d'un portail puis appuie sur E.";
+  return;
+ }
+ if(nearest.userData.interactive==="chest"){
+  nearest.userData.open=!nearest.userData.open;
+  const lid=nearest.children.find(c=>c.name==="chestLid");
+  if(lid){
+   lid.rotation.x=nearest.userData.open?-.9:0;
+   lid.position.y=nearest.userData.open?1.02:.82;
+  }
+  status.textContent=nearest.userData.open?"Coffre ouvert !":"Coffre fermé.";
+ }else if(nearest.userData.interactive==="coin"){
+  scene.remove(nearest);objects.splice(objects.indexOf(nearest),1);
+  disposeObject(nearest);refreshList();
+  status.textContent="Pièce récupérée !";
+ }else if(nearest.userData.interactive==="portal"){
+  player.position.set(-player.position.x,0,-player.position.z);
+  status.textContent="Téléportation !";
+ }
+}
+window.addEventListener("keydown",e=>{if(e.key.toLowerCase()==="e")interact();});
+
+["skinColor","clothesColor","pantsColor","hairColor"].forEach(id=>
+ document.querySelector("#"+id).addEventListener("input",e=>{
+  const key={skinColor:"skin",clothesColor:"clothes",pantsColor:"pants",hairColor:"hair"}[id];
+  if(characterMaterials[key])characterMaterials[key].color.set(e.target.value);
+ })
+);
+document.querySelector("#animationMode").addEventListener("change",e=>animationMode=e.target.value);
+
+/* MÉTÉO ET AMBIANCE */
+function setWeather(){
+ weatherKind=document.querySelector("#weather").value;
+ ambienceKind=document.querySelector("#ambience").value;
+ if(weatherParticles){
+  scene.remove(weatherParticles);
+  weatherParticles.geometry.dispose();
+  weatherParticles.material.dispose();
+  weatherParticles=null;
+ }
+ const presets={
+  day:{bg:"#171222",light:2,hemi:2},
+  sunset:{bg:"#5b3455",light:1.35,hemi:1.25},
+  night:{bg:"#090d25",light:.45,hemi:.55}
+ };
+ const preset=presets[ambienceKind];
+ scene.background=new THREE.Color(preset.bg);
+ light.intensity=preset.light;
+ scene.children.find(o=>o.isHemisphereLight).intensity=preset.hemi;
+ scene.fog=weatherKind==="fog"?new THREE.Fog("#77758a",5,28):null;
+
+ if(weatherKind==="rain"||weatherKind==="snow"){
+  const count=weatherKind==="rain"?1100:700;
+  const arr=new Float32Array(count*3);
+  for(let i=0;i<count;i++){
+   arr[i*3]=(Math.random()-.5)*35;
+   arr[i*3+1]=Math.random()*18;
+   arr[i*3+2]=(Math.random()-.5)*35;
+  }
+  const geo=new THREE.BufferGeometry();
+  geo.setAttribute("position",new THREE.BufferAttribute(arr,3));
+  const mat=new THREE.PointsMaterial({
+   color:weatherKind==="rain"?"#9bc8ff":"#ffffff",
+   size:weatherKind==="rain"?.055:.11
+  });
+  weatherParticles=new THREE.Points(geo,mat);
+  scene.add(weatherParticles);
+ }
+ status.textContent="Ambiance mise à jour.";
+}
+document.querySelector("#weather").addEventListener("change",setWeather);
+document.querySelector("#ambience").addEventListener("change",setWeather);
+
+/* DÉPLACEMENT ET ANIMATIONS */
 function updatePlayer(delta){
  if(!gameRunning||!player)return;
  let forward=pressedKeys["z"]||pressedKeys["arrowup"];
  let backward=pressedKeys["s"]||pressedKeys["arrowdown"];
  let left=pressedKeys["q"]||pressedKeys["arrowleft"];
  let right=pressedKeys["d"]||pressedKeys["arrowright"];
+
  if(touchMode.value==="joystick"){
   forward=forward||joystickY<-.2;
   backward=backward||joystickY>.2;
@@ -743,6 +854,7 @@ function updatePlayer(delta){
  if(left)dx-=1;
  if(right)dx+=1;
  const moving=dx!==0||dz!==0;
+
  if(moving){
   const length=Math.hypot(dx,dz);
   dx/=length;dz/=length;
@@ -761,15 +873,26 @@ function updatePlayer(delta){
   }
  }
  const time=performance.now()*.012;
- if(moving){
-  leftLeg.rotation.x=Math.sin(time)*.65;
+ const dancing=animationMode==="dance";
+ const animateWalk=animationMode==="walk"||animationMode==="run"||(animationMode==="auto"&&moving);
+ const swing=animationMode==="run"?.95:.65;
+
+ if(dancing){
+  leftArm.rotation.z=Math.sin(time)*.8;
+  rightArm.rotation.z=-Math.sin(time)*.8;
+  leftLeg.rotation.x=Math.sin(time*1.5)*.45;
+  rightLeg.rotation.x=-Math.sin(time*1.5)*.45;
+ }else if(animateWalk){
+  leftLeg.rotation.x=Math.sin(time)*swing;
   rightLeg.rotation.x=-Math.sin(time)*.65;
   leftArm.rotation.x=-Math.sin(time)*.45;
   rightArm.rotation.x=Math.sin(time)*.45;
  }else{
   leftLeg.rotation.x=0;rightLeg.rotation.x=0;
   leftArm.rotation.x=0;rightArm.rotation.x=0;
+  leftArm.rotation.z=0;rightArm.rotation.z=0;
  }
+
  if(firstPerson){
   const direction=new THREE.Vector3(
    -Math.sin(playerYaw)*Math.cos(playerPitch),
@@ -867,9 +990,11 @@ const tutorialPages=[
  {title:"Bienvenue dans le modélisateur 3D ! 🧊",text:"Tu peux créer tes propres objets en trois dimensions, construire des décors et même tester ton propre petit jeu. Ce guide va te montrer comment commencer."},
  {title:"1. Ajouter des objets 🧱",text:"Dans le panneau de gauche, clique sur Cube, Sphère ou Cylindre pour ajouter un objet dans ta scène. Tu peux aussi ajouter un sol."},
  {title:"2. Utiliser la bibliothèque 📚",text:"La bibliothèque contient des arbres, maisons, voitures, rochers, tables et coffres. Clique sur un bouton pour ajouter l'objet à ta scène."},
- {title:"3. Modifier tes objets 🛠️",text:"Clique sur un objet pour le sélectionner. Utilise Déplacer, Tourner ou Redimensionner. Dans Propriétés, tu peux changer son nom et sa couleur."},
- {title:"4. Construire ton jeu 🎮",text:"Clique sur « Créer mon personnage 3D », puis sur « Tester le jeu ». Utilise ZQSD ou les flèches du clavier. Sur téléphone, utilise le joystick ou les flèches tactiles."},
- {title:"5. Sauvegarder ton travail 💾",text:"« Sauvegarder le projet » crée un fichier que tu pourras rouvrir avec « Ouvrir un projet ». L'export GLB permet d'utiliser ton modèle dans d'autres logiciels 3D. C'est parti !"}
+ {title:"3. Créer un paysage 🏔️",text:"Dans Terrain, choisis Plat, Collines, Montagnes ou Île pour ajouter un décor personnalisable à ta scène."},
+ {title:"4. Personnage et ambiance 🎨",text:"Personnalise les couleurs de ton personnage. Choisis la météo et l’ambiance dans les menus : soleil, pluie, neige, brouillard, journée, coucher de soleil ou nuit."},
+ {title:"5. Interactions et animations 🎮",text:"Ajoute des coffres, pièces et portails. En mode jeu, approche-toi et appuie sur E. Tu peux aussi choisir une animation pour ton personnage."},
+ {title:"6. Construire ton jeu 🎮",text:"Clique sur « Créer mon personnage 3D », puis sur « Tester le jeu ». Utilise ZQSD ou les flèches du clavier. Sur téléphone, utilise le joystick ou les flèches tactiles."},
+ {title:"7. Sauvegarder ton travail 💾",text:"« Sauvegarder le projet » crée un fichier que tu pourras rouvrir avec « Ouvrir un projet ». L'export GLB permet d'utiliser ton modèle dans d'autres logiciels 3D. C'est parti !"}
 ];
 let tutorialIndex=0;
 function updateTutorial(){
@@ -912,10 +1037,21 @@ function animate(){
  previousTime=now;
  if(gameRunning)updatePlayer(delta);
  else orbit.update();
+ if(weatherParticles){
+  const a=weatherParticles.geometry.attributes.position;
+  for(let i=0;i<a.count;i++){
+   a.array[i*3+1]-=delta*(weatherKind==="rain"?13:2.2);
+   if(a.array[i*3+1]<0){
+    a.array[i*3+1]=18;
+    a.array[i*3]=(Math.random()-.5)*35;
+    a.array[i*3+2]=(Math.random()-.5)*35;
+   }
+  }
+  a.needsUpdate=true;
+ }
  renderer.render(scene,camera);
 }
 animate();
 status.textContent="Prêt ! Ajoute ton premier objet.";
 </script>
 </body>
-</html>
