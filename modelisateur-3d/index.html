@@ -152,7 +152,7 @@ canvas{width:100%;height:100%;display:block;touch-action:none}
 <h2 style="margin-top:22px">Objets</h2>
 <div id="objectList"></div>
 <p class="hint">Clique sur un objet pour le sélectionner. Utilise les poignées colorées pour le modifier.</p>
-<p class="hint">En mode jeu : ZQSD ou les flèches pour bouger. E permet d’interagir avec les coffres, pièces et portails. Sur écran tactile, utilise le joystick ou les flèches.</p>
+<p class="hint">En mode jeu : ZQSD ou les flèches pour bouger. E permet d’ouvrir les coffres, récupérer les pièces, utiliser les portails et entrer/sortir des voitures. Sur écran tactile, utilise le joystick ou les flèches.</p>
 </section>
 <section id="viewport">
 <canvas id="scene"></canvas>
@@ -176,7 +176,7 @@ canvas{width:100%;height:100%;display:block;touch-action:none}
       <button class="right" data-key="d">▶</button>
     </div>
   </div>
-  <div class="touch-right"><button class="touch-action" id="jumpButton">SAUTER</button></div>
+  <div class="touch-right"><button class="touch-action" id="jumpButton">SAUTER</button><button class="touch-action" id="interactButton">E / VOITURE</button></div>
 </div>
 </section>
 
@@ -255,8 +255,8 @@ light.position.set(6,10,7);
 light.castShadow=true;
 scene.add(light);
 scene.add(new THREE.GridHelper(30,30,0x8068ad,0x3a3150));
- const transform=new TransformControls(camera,renderer.domElement);
-scene.add(transform);
+const transform=new TransformControls(camera,renderer.domElement);
+scene.add(transform.getHelper());
 transform.addEventListener("dragging-changed",e=>orbit.enabled=!e.value);
 
 const objects=[];
@@ -266,6 +266,8 @@ let ambienceKind="day";
 let characterMaterials={skin:null,clothes:null,pants:null,hair:null};
 let animationMode="auto";
 let gameMessage="";
+let drivenCar=null;
+let playerVisibleBeforeDriving=true;
 let selected=null;
 let number=1;
 
@@ -331,727 +333,702 @@ function makePart(group,geo,color,x,y,z){
 
 function makeLibraryObject(type,color){
  const group=new THREE.Group();
- const info=libraryInfo[type];
- group.name=info.name;
  group.userData.kind=type;
- group.userData.color=color||info.color;
+ group.userData.name=libraryInfo[type].name;
+ group.userData.interactive=type;
+  const mainColor=color||libraryInfo[type].color;
 
  if(type==="tree"){
-  makePart(group,new THREE.CylinderGeometry(.18,.25,1.5,8),"#75452a",0,.75,0);
-  makePart(group,new THREE.ConeGeometry(1.1,2.4,9),color||"#269447",0,2.2,0);
+  makePart(group,new THREE.CylinderGeometry(.18,.25,1.5,8), "#70452b",0,.75,0);
+  makePart(group,new THREE.ConeGeometry(1.05,2.3,9),mainColor,0,2.35,0);
+  makePart(group,new THREE.ConeGeometry(.8,1.8,9),mainColor,0,3.15,0);
  }
  else if(type==="house"){
-  makePart(group,new THREE.BoxGeometry(2,1.8,2),color||"#d69b58",0,.9,0);
-  makePart(group,new THREE.ConeGeometry(1.55,1.1,4), "#7b354b",0,2.35,0);
-  makePart(group,new THREE.BoxGeometry(.55,.9,.08),"#573b2d",0,.45,1.04);
-  makePart(group,new THREE.BoxGeometry(.45,.45,.08),"#9ed9ef",-.65,1.15,1.04);
-  makePart(group,new THREE.BoxGeometry(.45,.45,.08),"#9ed9ef",.65,1.15,1.04);
+  makePart(group,new THREE.BoxGeometry(2.4,1.7,2),mainColor,0,.85,0);
+  makePart(group,new THREE.ConeGeometry(1.75,1.2,4), "#7b354b",0,2.3,0);
+  makePart(group,new THREE.BoxGeometry(.55,.95,.08), "#57351f",0,.48,1.04);
+  makePart(group,new THREE.BoxGeometry(.48,.48,.08), "#8bd4ff",-.7,1.15,1.04);
+  makePart(group,new THREE.BoxGeometry(.48,.48,.08), "#8bd4ff",.7,1.15,1.04);
  }
  else if(type==="car"){
-  makePart(group,new THREE.BoxGeometry(2.2,.65,1.15),color||"#e04455",0,.65,0);
-  makePart(group,new THREE.BoxGeometry(1.15,.65,.95),"#8ec9e8",0,1.25,0);
-  for(const x of [-.7,.7]){
-   for(const z of [-.58,.58]){
-    makePart(group,new THREE.CylinderGeometry(.28,.28,.16,16),"#222222",x,.3,z).rotation.x=Math.PI/2;
+  const body=makePart(group,new THREE.BoxGeometry(3.5,.72,1.75),mainColor,0,.72,0);
+  body.name="carBody";
+  makePart(group,new THREE.BoxGeometry(1.85,.9,1.48),"#8bc9e8",-.15,1.45,0);
+  for(const x of [-1.15,1.15]){
+   for(const z of [-.92,.92]){
+    const wheel=makePart(group,new THREE.CylinderGeometry(.42,.42,.22,20),"#171717",x,.42,z);
+    wheel.rotation.x=Math.PI/2;
    }
   }
+  group.userData.speed=0;
  }
  else if(type==="rock"){
-  const rock=makePart(group,new THREE.DodecahedronGeometry(.8,1),color||"#777777",0,.55,0);
-  rock.scale.set(1.2,.8,1);
+  const rock=makePart(group,new THREE.DodecahedronGeometry(.85,1),mainColor,0,.65,0);
+  rock.scale.set(1.3,.8,1);
  }
  else if(type==="table"){
-  makePart(group,new THREE.BoxGeometry(1.8,.18,1.2),color||"#a66b3f",0,1,0);
+  makePart(group,new THREE.BoxGeometry(1.8,.18,1.2),mainColor,0,1.15,0);
   for(const x of [-.72,.72]){
    for(const z of [-.42,.42]){
-    makePart(group,new THREE.BoxGeometry(.14,1,.14),"#75452a",x,.5,z);
+    makePart(group,new THREE.BoxGeometry(.16,1.1,.16),mainColor,x,.55,z);
    }
   }
  }
  else if(type==="chest"){
-  makePart(group,new THREE.BoxGeometry(1.2,.65,.8),color||"#b87936",0,.45,0);
-  makePart(group,new THREE.BoxGeometry(1.25,.25,.85),"#d69b58",0,.9,0);
-  makePart(group,new THREE.BoxGeometry(.15,.3,.08),"#f4cf45",0,.65,.45);
+  makePart(group,new THREE.BoxGeometry(1.25,.7,.85),mainColor,0,.4,0);
+  makePart(group,new THREE.BoxGeometry(1.3,.12,.9),"#e2b45f",0,.72,0);
+  const lid=new THREE.Group();
+  lid.name="chestLid";
+  lid.position.set(0,.76,-.42);
+  makePart(lid,new THREE.BoxGeometry(1.3,.35,.9),mainColor,0,.15,.42);
+  makePart(lid,new THREE.BoxGeometry(1.32,.08,.92),"#e2b45f",0,.31,.42);
+  group.add(lid);
   group.userData.open=false;
  }
  else if(type==="coin"){
-  const coin=makePart(group,new THREE.CylinderGeometry(.48,.48,.12,32),color||"#f4cf45",0,.65,0);
+  const coin=makePart(group,new THREE.CylinderGeometry(.48,.48,.12,32),"#f4cf45",0,1,0);
   coin.rotation.x=Math.PI/2;
+  makePart(group,new THREE.TorusGeometry(.3,.045,8,24),"#fff0a0",0,1,.07);
   group.userData.collected=false;
  }
  else if(type==="portal"){
-  const ring=makePart(group,new THREE.TorusGeometry(.8,.13,12,40),color||"#8b5cf6",0,1.2,0);
+  const ring=makePart(group,new THREE.TorusGeometry(1.1,.16,12,48),"#8b5cf6",0,1.5,0);
   ring.rotation.y=Math.PI/2;
+  const glow=makePart(group,new THREE.CircleGeometry(.95,48),"#39216f",0,1.5,0);
+  glow.rotation.y=Math.PI/2;
   group.userData.portal=true;
  }
+
+ group.position.set(0,0,0);
+ scene.add(group);
+ objects.push(group);
+ selectObject(group);
+ updateObjectList();
  return group;
 }
 
-function makeObject(type,color){
- if(libraryInfo[type])return makeLibraryObject(type,color);
+function addPrimitive(type){
  const mesh=new THREE.Mesh(
   geometry(type),
-  new THREE.MeshStandardMaterial({color:color||"#9b75e8",roughness:.7})
+  new THREE.MeshStandardMaterial({color:"#9b75e8",roughness:.65})
  );
- mesh.name=type==="ground"?"Sol":type==="sphere"?"Sphère":type==="cylinder"?"Cylindre":"Cube";
- mesh.userData.kind=type;
- mesh.userData.color=color||"#9b75e8";
+ mesh.position.set(0,type==="ground"?-.1:.8,0);
  mesh.castShadow=true;
  mesh.receiveShadow=true;
- return mesh;
-}
-
-function addObject(type){
- const mesh=makeObject(type);
- mesh.position.set(0,type==="ground"?-.1:.8,0);
+ mesh.userData.kind=type;
+ mesh.userData.name=type==="ground"?"Sol":type==="cube"?"Cube":type==="sphere"?"Sphère":"Cylindre";
  scene.add(mesh);
  objects.push(mesh);
- select(mesh);
- status.textContent=mesh.name+" ajouté.";
- number++;
+ selectObject(mesh);
+ updateObjectList();
 }
 
-function addLibraryObject(type){
- const mesh=makeObject(type);
- mesh.position.set(0,0,0);
- scene.add(mesh);
- objects.push(mesh);
- select(mesh);
- status.textContent=mesh.name+" ajouté à la scène.";
- number++;
-}
-
-document.querySelector("#cube").onclick=()=>addObject("cube");
-document.querySelector("#sphere").onclick=()=>addObject("sphere");
-document.querySelector("#cylinder").onclick=()=>addObject("cylinder");
-document.querySelector("#ground").onclick=()=>addObject("ground");
-document.querySelectorAll("[data-library]").forEach(button=>{
- button.onclick=()=>addLibraryObject(button.dataset.library);
-});
-
-/* TERRAIN */
 function addTerrain(kind){
- const size=24,segments=70;
+ const size=30;
+ const segments=70;
  const geo=new THREE.PlaneGeometry(size,size,segments,segments);
  geo.rotateX(-Math.PI/2);
- const positions=geo.attributes.position;
- for(let i=0;i<positions.count;i++){
-  const x=positions.getX(i),z=positions.getZ(i);
+ const pos=geo.attributes.position;
+ for(let i=0;i<pos.count;i++){
+  const x=pos.getX(i),z=pos.getZ(i);
   let y=0;
-  if(kind==="hills")y=Math.sin(x*.45)*Math.cos(z*.4)*1.1;
-  if(kind==="mountains")y=Math.abs(Math.sin(x*.32)*Math.cos(z*.3))*3;
+  if(kind==="hills")y=Math.sin(x*.35)*.7+Math.cos(z*.3)*.65;
+  if(kind==="mountains")y=Math.max(0,Math.sin(x*.22)*Math.cos(z*.19))*3;
   if(kind==="island"){
-   const distance=Math.sqrt(x*x+z*z);
-   y=Math.max(0,2.5-distance*.22)+Math.sin(x*.5)*Math.cos(z*.5)*.25;
+   const d=Math.sqrt(x*x+z*z);
+   y=Math.max(-.5,2.5-d*.22)+Math.sin(x*.4)*.2;
   }
-  positions.setY(i,y);
+  pos.setY(i,y);
  }
  geo.computeVertexNormals();
- const material=new THREE.MeshStandardMaterial({
-  color:kind==="mountains"?"#777777":kind==="island"?"#42a66b":"#398b4e",
-  roughness:1,side:THREE.DoubleSide
- });
- const terrain=new THREE.Mesh(geo,material);
- terrain.name="Terrain "+kind;
- terrain.userData.kind="terrain";
- terrain.userData.color=material.color.getHexString();
+ const terrain=new THREE.Mesh(geo,new THREE.MeshStandardMaterial({
+  color:kind==="island"?"#c5ad70":"#477b48",
+  roughness:1,
+  side:THREE.DoubleSide
+ }));
  terrain.receiveShadow=true;
- terrain.castShadow=true;
+ terrain.userData.kind="terrain";
+ terrain.userData.name="Terrain "+kind;
+ terrain.userData.terrainType=kind;
  scene.add(terrain);
  objects.push(terrain);
- select(terrain);
- status.textContent="Terrain ajouté.";
-}
-document.querySelectorAll("[data-terrain]").forEach(b=>b.onclick=()=>addTerrain(b.dataset.terrain));
-
-function getObjectColor(mesh){
- if(mesh.userData.color)return "#"+String(mesh.userData.color).replace("#","");
- let color="#9b75e8";
- mesh.traverse(child=>{if(child.isMesh&&child.material&&child.material.color)color="#"+child.material.color.getHexString();});
- return color;
+ selectObject(terrain);
+ updateObjectList();
 }
 
-function setObjectColor(mesh,color){
- mesh.userData.color=color;
- mesh.traverse(child=>{
-  if(child.isMesh)child.material.color.set(color);
- });
-}
-
-function select(mesh){
- selected=mesh;
+function selectObject(obj){
+ selected=obj;
  transform.detach();
- if(mesh)transform.attach(mesh);
- document.querySelector("#name").disabled=!mesh;
- document.querySelector("#color").disabled=!mesh;
- document.querySelector("#name").value=mesh?mesh.name:"";
- document.querySelector("#color").value=mesh?getObjectColor(mesh):"#9b75e8";
- refreshList();
+ if(obj)transform.attach(obj);
+ document.querySelector("#name").value=obj?(obj.userData.name||"Objet"):"";
+ const colorInput=document.querySelector("#color");
+ colorInput.disabled=!obj;
+ if(obj){
+  const material=obj.material||obj.children.find(c=>c.material)?.material;
+  if(material&&material.color)colorInput.value="#"+material.color.getHexString();
+ }
+ updateObjectList();
 }
 
-function refreshList(){
+function updateObjectList(){
  const list=document.querySelector("#objectList");
- list.replaceChildren();
- objects.forEach(mesh=>{
+ list.innerHTML="";
+ objects.forEach((obj,i)=>{
   const button=document.createElement("button");
-  button.textContent=mesh.name;
-  button.className="object-item"+(mesh===selected?" selected":"");
-  button.onclick=()=>select(mesh);
-  list.append(button);
+  button.className="object-item"+(obj===selected?" selected":"");
+  button.textContent=(obj.userData.name||obj.userData.kind||"Objet")+" "+(i+1);
+  button.addEventListener("click",()=>selectObject(obj));
+  list.appendChild(button);
  });
 }
 
-function disposeObject(object){
- object.traverse(child=>{
-  if(child.isMesh){
-   child.geometry.dispose();
-   if(Array.isArray(child.material))child.material.forEach(m=>m.dispose());
-   else child.material.dispose();
-  }
- });
-}
-
-function removeSelected(){
- if(!selected)return;
- scene.remove(selected);
- disposeObject(selected);
- objects.splice(objects.indexOf(selected),1);
- select(null);
- status.textContent="Objet supprimé.";
-}
-
-document.querySelector("#delete").onclick=removeSelected;
-
+document.querySelector("#cube").onclick=()=>addPrimitive("cube");
+document.querySelector("#sphere").onclick=()=>addPrimitive("sphere");
+document.querySelector("#cylinder").onclick=()=>addPrimitive("cylinder");
+document.querySelector("#ground").onclick=()=>addPrimitive("ground");
+document.querySelectorAll("[data-library]").forEach(button=>{
+ button.onclick=()=>makeLibraryObject(button.dataset.library);
+});
+document.querySelectorAll("[data-terrain]").forEach(button=>{
+ button.onclick=()=>addTerrain(button.dataset.terrain);
+});
 document.querySelectorAll("[data-mode]").forEach(button=>{
- button.onclick=()=>{
-  transform.setMode(button.dataset.mode);
-  document.querySelectorAll("[data-mode]").forEach(b=>b.classList.remove("selected"));
-  button.classList.add("selected");
- };
+ button.onclick=()=>transform.setMode(button.dataset.mode);
 });
-
-document.querySelector("#name").oninput=e=>{
- if(selected){selected.name=e.target.value;refreshList();}
+document.querySelector("#delete").onclick=()=>{
+ if(!selected)return;
+ transform.detach();
+ scene.remove(selected);
+ objects.splice(objects.indexOf(selected),1);
+ selected=null;
+ selectObject(null);
+ updateObjectList();
 };
-document.querySelector("#color").oninput=e=>{
- if(selected)setObjectColor(selected,e.target.value);
-};
-
-const raycaster=new THREE.Raycaster();
-const pointer=new THREE.Vector2();
-
-canvas.addEventListener("pointerdown",e=>{
- if(gameRunning||transform.axis!==null)return;
- const rect=canvas.getBoundingClientRect();
- pointer.x=((e.clientX-rect.left)/rect.width)*2-1;
- pointer.y=-((e.clientY-rect.top)/rect.height)*2+1;
- raycaster.setFromCamera(pointer,camera);
- const hits=raycaster.intersectObjects(objects,true);
- if(hits.length){
-  let root=hits[0].object;
-  while(root.parent&&root.parent!==scene)root=root.parent;
-  if(objects.includes(root))select(root);
+document.querySelector("#name").addEventListener("change",e=>{
+ if(selected){
+  selected.userData.name=e.target.value;
+  updateObjectList();
  }
 });
-
-window.addEventListener("keydown",e=>{
- if(gameRunning&&["ArrowUp","ArrowDown","ArrowLeft","ArrowRight"," "].includes(e.key))e.preventDefault();
- pressedKeys[e.key.toLowerCase()]=true;
- if(e.key==="Escape"&&gameRunning)stopGame();
- if((e.key===" "||e.key==="Spacebar")&&gameRunning)jump();
-});
-window.addEventListener("keyup",e=>pressedKeys[e.key.toLowerCase()]=false);
-window.addEventListener("blur",()=>{
- Object.keys(pressedKeys).forEach(key=>pressedKeys[key]=false);
- resetJoystick();
+document.querySelector("#color").addEventListener("input",e=>{
+ if(!selected)return;
+ const color=new THREE.Color(e.target.value);
+ selected.traverse(child=>{
+  if(child.isMesh&&child.material&&child.material.color)child.material.color.copy(color);
+ });
+ if(selected.material&&selected.material.color)selected.material.color.copy(color);
 });
 
-/* PERSONNAGE */
 function createPlayer(){
- if(player){
-  scene.remove(player);
-  disposeObject(player);
- }
+ if(player)scene.remove(player);
  player=new THREE.Group();
- const skin=new THREE.MeshStandardMaterial({color:"#f0bd91"});
- const clothes=new THREE.MeshStandardMaterial({color:"#7548bd"});
- const pants=new THREE.MeshStandardMaterial({color:"#303b75"});
- const shoes=new THREE.MeshStandardMaterial({color:"#25202d"});
+ player.userData.kind="player";
+ player.userData.name="Personnage";
+ const skin=new THREE.MeshStandardMaterial({color:document.querySelector("#skinColor").value});
+ const clothes=new THREE.MeshStandardMaterial({color:document.querySelector("#clothesColor").value});
+ const pants=new THREE.MeshStandardMaterial({color:document.querySelector("#pantsColor").value});
  const hair=new THREE.MeshStandardMaterial({color:document.querySelector("#hairColor").value});
- skin.color.set(document.querySelector("#skinColor").value);clothes.color.set(document.querySelector("#clothesColor").value);pants.color.set(document.querySelector("#pantsColor").value);
  characterMaterials={skin,clothes,pants,hair};
 
- function part(geo,material,x,y,z){
-  const mesh=new THREE.Mesh(geo,material);
+ function part(geo,mat,x,y,z){
+  const mesh=new THREE.Mesh(geo,mat);
   mesh.position.set(x,y,z);
   mesh.castShadow=true;
-  mesh.receiveShadow=true;
   player.add(mesh);
   return mesh;
  }
-
- part(new THREE.BoxGeometry(.9,1.2,.45),clothes,0,1.65,0);
- part(new THREE.SphereGeometry(.38,24,24),skin,0,2.55,0);
- part(new THREE.SphereGeometry(.39,24,16,0,Math.PI*2,0,Math.PI/2),hair,0,2.7,0);
-
- leftArm=new THREE.Group();leftArm.position.set(-.55,2.1,0);player.add(leftArm);
- const la=new THREE.Mesh(new THREE.BoxGeometry(.22,.9,.25),skin);la.position.y=-.4;la.castShadow=true;leftArm.add(la);
- rightArm=new THREE.Group();rightArm.position.set(.55,2.1,0);player.add(rightArm);
- const ra=new THREE.Mesh(new THREE.BoxGeometry(.22,.9,.25),skin);ra.position.y=-.4;ra.castShadow=true;rightArm.add(ra);
-
- leftLeg=new THREE.Group();leftLeg.position.set(-.23,1.1,0);player.add(leftLeg);
- const ll=new THREE.Mesh(new THREE.BoxGeometry(.3,.9,.32),pants);ll.position.y=-.4;ll.castShadow=true;leftLeg.add(ll);
- const ls=new THREE.Mesh(new THREE.BoxGeometry(.34,.2,.48),shoes);ls.position.set(0,-.85,.07);ls.castShadow=true;leftLeg.add(ls);
-
- rightLeg=new THREE.Group();rightLeg.position.set(.23,1.1,0);player.add(rightLeg);
- const rl=new THREE.Mesh(new THREE.BoxGeometry(.3,.9,.32),pants);rl.position.y=-.4;rl.castShadow=true;rightLeg.add(rl);
- const rs=new THREE.Mesh(new THREE.BoxGeometry(.34,.2,.48),shoes);rs.position.set(0,-.85,.07);rs.castShadow=true;rightLeg.add(rs);
-
- player.position.set(0,0,3);
- playerYaw=0;player.rotation.y=playerYaw;
- playerVelocityY=0;playerGrounded=true;
+ part(new THREE.CylinderGeometry(.28,.34,.95,16),clothes,0,1.75,0);
+ part(new THREE.SphereGeometry(.32,20,16),skin,0,2.48,0);
+ part(new THREE.SphereGeometry(.34,16,12),hair,0,2.68,-.04);
+ leftLeg=part(new THREE.BoxGeometry(.22,.85,.25),pants,-.17,.85,0);
+ rightLeg=part(new THREE.BoxGeometry(.22,.85,.25),pants,.17,.85,0);
+ leftArm=part(new THREE.BoxGeometry(.18,.75,.2),clothes,-.39,1.8,0);
+ rightArm=part(new THREE.BoxGeometry(.18,.75,.2),clothes,.39,1.8,0);
  scene.add(player);
- status.textContent="Personnage 3D créé !";
-}
- /* COLLISIONS */
-function collidesAt(x,z){
- const box=new THREE.Box3();
- for(const object of objects){
-  object.updateMatrixWorld(true);
-  box.setFromObject(object);
-  if(box.max.y<=0||box.min.y>=PLAYER_HEIGHT)continue;
-  const closestX=Math.max(box.min.x,Math.min(x,box.max.x));
-  const closestZ=Math.max(box.min.z,Math.min(z,box.max.z));
-  const dx=x-closestX,dz=z-closestZ;
-  if(dx*dx+dz*dz<PLAYER_RADIUS*PLAYER_RADIUS)return true;
- }
- return false;
-}
-function movePlayer(dx,dz){
- const nextX=player.position.x+dx,nextZ=player.position.z+dz;
- if(!collidesAt(nextX,player.position.z))player.position.x=nextX;
- if(!collidesAt(player.position.x,nextZ))player.position.z=nextZ;
+ player.position.set(0,0,3);
+ playerYaw=0;
+ status.textContent="Personnage créé ! Clique sur Tester le jeu.";
 }
 
-/* SAUT */
-function jump(){
- if(!gameRunning||!player||!playerGrounded)return;
- playerVelocityY=JUMP_POWER;playerGrounded=false;
-}
-jumpButton.addEventListener("pointerdown",e=>{e.preventDefault();jump();});
+document.querySelector("#createPlayer").onclick=createPlayer;
 
-/* COMMANDES TACTILES */
-function setTouchMode(){
- const joystickMode=touchMode.value==="joystick";
- document.querySelector("#joystickArea").style.display=joystickMode?"block":"none";
- document.querySelector("#arrowsArea").style.display=joystickMode?"none":"block";
-}
-touchMode.addEventListener("change",setTouchMode);
-function resetJoystick(){
- joystickPointer=null;joystickX=0;joystickY=0;
- joystickKnob.style.left="50%";joystickKnob.style.top="50%";
-}
-function updateJoystick(e){
- const rect=joystick.getBoundingClientRect();
- const centerX=rect.left+rect.width/2,centerY=rect.top+rect.height/2;
- let x=e.clientX-centerX,y=e.clientY-centerY;
- const max=rect.width*.34,length=Math.hypot(x,y);
- if(length>max){x=x/length*max;y=y/length*max;}
- joystickX=x/max;joystickY=y/max;
- joystickKnob.style.left=`calc(50% + ${x}px)`;
- joystickKnob.style.top=`calc(50% + ${y}px)`;
-}
-joystick.addEventListener("pointerdown",e=>{
- if(!gameRunning||touchMode.value!=="joystick")return;
- e.preventDefault();joystickPointer=e.pointerId;joystick.setPointerCapture(e.pointerId);updateJoystick(e);
-});
-joystick.addEventListener("pointermove",e=>{if(e.pointerId===joystickPointer)updateJoystick(e);});
-joystick.addEventListener("pointerup",e=>{if(e.pointerId===joystickPointer)resetJoystick();});
-joystick.addEventListener("pointercancel",resetJoystick);
-joystick.addEventListener("lostpointercapture",resetJoystick);
-
-document.querySelectorAll(".touch-pad button").forEach(button=>{
- const key=button.dataset.key;
- button.addEventListener("pointerdown",e=>{
-  if(!gameRunning)return;
-  e.preventDefault();button.setPointerCapture(e.pointerId);pressedKeys[key]=true;
- });
- function release(){pressedKeys[key]=false;}
- button.addEventListener("pointerup",release);
- button.addEventListener("pointercancel",release);
- button.addEventListener("lostpointercapture",release);
-});
-
-/* PREMIÈRE PERSONNE */
-function toggleView(){
- if(!gameRunning)return;
- firstPerson=!firstPerson;
- const button=document.querySelector("#viewMode");
- if(firstPerson){
-  button.textContent="👁 Vue troisième personne";
-  status.textContent="Première personne : glisse ton doigt ou utilise la souris pour regarder.";
- }else{
-  document.exitPointerLock?.();
-  button.textContent="👁 Vue première personne";
-  status.textContent="Troisième personne activée.";
- }
-}
-canvas.addEventListener("click",()=>{
- if(gameRunning&&firstPerson&&!("ontouchstart" in window))canvas.requestPointerLock?.();
-});
-document.addEventListener("mousemove",e=>{
- if(!gameRunning||!firstPerson||document.pointerLockElement!==canvas)return;
- playerYaw-=e.movementX*.002;
- playerPitch-=e.movementY*.002;
- playerPitch=Math.max(-1.35,Math.min(1.35,playerPitch));
-});
-canvas.addEventListener("pointerdown",e=>{
- if(!gameRunning||!firstPerson||e.pointerType==="mouse")return;
- cameraTouchId=e.pointerId;lastTouchX=e.clientX;lastTouchY=e.clientY;
-});
-canvas.addEventListener("pointermove",e=>{
- if(e.pointerId!==cameraTouchId||!gameRunning||!firstPerson)return;
- const dx=e.clientX-lastTouchX,dy=e.clientY-lastTouchY;
- lastTouchX=e.clientX;lastTouchY=e.clientY;
- playerYaw-=dx*.004;playerPitch-=dy*.004;
- playerPitch=Math.max(-1.35,Math.min(1.35,playerPitch));
-});
-function stopCameraTouch(e){if(e.pointerId===cameraTouchId)cameraTouchId=null;}
-canvas.addEventListener("pointerup",stopCameraTouch);
-canvas.addEventListener("pointercancel",stopCameraTouch);
-
-/* MODE JEU */
-function startGame(){
- if(!player)createPlayer();
- savedCameraPosition=camera.position.clone();
- savedTarget=orbit.target.clone();
- gameRunning=true;firstPerson=false;
- playerYaw=player.rotation.y;playerPitch=0;
- playerVelocityY=0;playerGrounded=true;
- transform.detach();orbit.enabled=false;
- document.querySelector("#playGame").style.display="none";
- document.querySelector("#stopGame").style.display="block";
- document.querySelector("#viewMode").style.display="block";
- document.querySelector("#viewMode").textContent="👁 Vue première personne";
- touchControls.classList.add("visible");
- setTouchMode();
- status.textContent="Mode jeu : clavier, joystick ou flèches tactiles.";
-}
-function stopGame(){
- gameRunning=false;firstPerson=false;
- document.exitPointerLock?.();orbit.enabled=true;
- if(savedCameraPosition){
-  camera.position.copy(savedCameraPosition);
-  orbit.target.copy(savedTarget);orbit.update();
- }
- Object.keys(pressedKeys).forEach(key=>pressedKeys[key]=false);
- resetJoystick();cameraTouchId=null;
- touchControls.classList.remove("visible");
- document.querySelector("#playGame").style.display="block";
- document.querySelector("#stopGame").style.display="none";
- document.querySelector("#viewMode").style.display="none";
- status.textContent="Mode création.";
-}
-function interact(){
- if(!gameRunning||!player)return;
- let nearest=null,best=2.5;
- for(const object of objects){
-  if(!object.userData.interactive)continue;
-  const d=object.position.distanceTo(player.position);
-  if(d<best){best=d;nearest=object;}
- }
- if(!nearest){
-  status.textContent="Approche-toi d'un coffre, d'une pièce ou d'un portail puis appuie sur E.";
-  return;
- }
- if(nearest.userData.interactive==="chest"){
-  nearest.userData.open=!nearest.userData.open;
-  const lid=nearest.children.find(c=>c.name==="chestLid");
-  if(lid){
-   lid.rotation.x=nearest.userData.open?-.9:0;
-   lid.position.y=nearest.userData.open?1.02:.82;
-  }
-  status.textContent=nearest.userData.open?"Coffre ouvert !":"Coffre fermé.";
- }else if(nearest.userData.interactive==="coin"){
-  scene.remove(nearest);objects.splice(objects.indexOf(nearest),1);
-  disposeObject(nearest);refreshList();
-  status.textContent="Pièce récupérée !";
- }else if(nearest.userData.interactive==="portal"){
-  player.position.set(-player.position.x,0,-player.position.z);
-  status.textContent="Téléportation !";
- }
-}
-window.addEventListener("keydown",e=>{if(e.key.toLowerCase()==="e")interact();});
-
-["skinColor","clothesColor","pantsColor","hairColor"].forEach(id=>
+["skinColor","clothesColor","pantsColor","hairColor"].forEach(id=>{
  document.querySelector("#"+id).addEventListener("input",e=>{
+  if(!player)return;
   const key={skinColor:"skin",clothesColor:"clothes",pantsColor:"pants",hairColor:"hair"}[id];
   if(characterMaterials[key])characterMaterials[key].color.set(e.target.value);
- })
-);
-document.querySelector("#animationMode").addEventListener("change",e=>animationMode=e.target.value);
+ });
+});
+document.querySelector("#animationMode").addEventListener("change",e=>{
+ animationMode=e.target.value;
+});
 
-/* MÉTÉO ET AMBIANCE */
-function setWeather(){
- weatherKind=document.querySelector("#weather").value;
- ambienceKind=document.querySelector("#ambience").value;
+function setAmbience(kind){
+ ambienceKind=kind;
+ if(kind==="day"){
+  scene.background=new THREE.Color("#171222");
+  light.color.set("#ffffff");
+  light.intensity=2;
+ }else if(kind==="sunset"){
+  scene.background=new THREE.Color("#6c3e68");
+  light.color.set("#ffb16d");
+  light.intensity=1.5;
+ }else{
+  scene.background=new THREE.Color("#080d28");
+  light.color.set("#91a9ff");
+  light.intensity=.65;
+ }
+}
+document.querySelector("#ambience").addEventListener("change",e=>setAmbience(e.target.value));
+
+function setWeather(kind){
+ weatherKind=kind;
  if(weatherParticles){
   scene.remove(weatherParticles);
   weatherParticles.geometry.dispose();
   weatherParticles.material.dispose();
   weatherParticles=null;
  }
- const presets={
-  day:{bg:"#171222",light:2,hemi:2},
-  sunset:{bg:"#5b3455",light:1.35,hemi:1.25},
-  night:{bg:"#090d25",light:.45,hemi:.55}
- };
- const preset=presets[ambienceKind];
- scene.background=new THREE.Color(preset.bg);
- light.intensity=preset.light;
- scene.children.find(o=>o.isHemisphereLight).intensity=preset.hemi;
- scene.fog=weatherKind==="fog"?new THREE.Fog("#77758a",5,28):null;
-
- if(weatherKind==="rain"||weatherKind==="snow"){
-  const count=weatherKind==="rain"?1100:700;
-  const arr=new Float32Array(count*3);
-  for(let i=0;i<count;i++){
-   arr[i*3]=(Math.random()-.5)*35;
-   arr[i*3+1]=Math.random()*18;
-   arr[i*3+2]=(Math.random()-.5)*35;
-  }
-  const geo=new THREE.BufferGeometry();
-  geo.setAttribute("position",new THREE.BufferAttribute(arr,3));
-  const mat=new THREE.PointsMaterial({
-   color:weatherKind==="rain"?"#9bc8ff":"#ffffff",
-   size:weatherKind==="rain"?.055:.11
-  });
-  weatherParticles=new THREE.Points(geo,mat);
-  scene.add(weatherParticles);
+ if(kind==="fog"){
+  scene.fog=new THREE.Fog("#9aa2b2",5,45);
+  return;
  }
- status.textContent="Ambiance mise à jour.";
+ scene.fog=null;
+ if(kind==="clear")return;
+ const count=kind==="rain"?1200:700;
+ const positions=new Float32Array(count*3);
+ for(let i=0;i<count;i++){
+  positions[i*3]=(Math.random()-.5)*35;
+  positions[i*3+1]=Math.random()*18;
+  positions[i*3+2]=(Math.random()-.5)*35;
+ }
+ const geo=new THREE.BufferGeometry();
+ geo.setAttribute("position",new THREE.BufferAttribute(positions,3));
+ const mat=new THREE.PointsMaterial({
+  color:kind==="rain"?"#9acbff":"#ffffff",
+  size:kind==="rain"?.055:.12
+ });
+ weatherParticles=new THREE.Points(geo,mat);
+ scene.add(weatherParticles);
 }
-document.querySelector("#weather").addEventListener("change",setWeather);
-document.querySelector("#ambience").addEventListener("change",setWeather);
-
-/* DÉPLACEMENT ET ANIMATIONS */
-function updatePlayer(delta){
- if(!gameRunning||!player)return;
- let forward=pressedKeys["z"]||pressedKeys["arrowup"];
- let backward=pressedKeys["s"]||pressedKeys["arrowdown"];
- let left=pressedKeys["q"]||pressedKeys["arrowleft"];
- let right=pressedKeys["d"]||pressedKeys["arrowright"];
-
- if(touchMode.value==="joystick"){
-  forward=forward||joystickY<-.2;
-  backward=backward||joystickY>.2;
-  left=left||joystickX<-.2;
-  right=right||joystickX>.2;
+document.querySelector("#weather").addEventListener("change",e=>setWeather(e.target.value));
+ function collidesAt(x,z){
+ const radius=PLAYER_RADIUS;
+ for(const obj of objects){
+  if(obj===player||obj===drivenCar||obj.userData.collected)continue;
+  const box=new THREE.Box3().setFromObject(obj);
+  if(x+radius>box.min.x&&x-radius<box.max.x&&
+     z+radius>box.min.z&&z-radius<box.max.z&&
+     box.max.y>.1)return true;
  }
- let dx=0,dz=0;
- if(forward)dz-=1;
- if(backward)dz+=1;
- if(left)dx-=1;
- if(right)dx+=1;
- const moving=dx!==0||dz!==0;
+ return false;
+}
+
+function nearestInteractive(){
+ if(!player)return null;
+ let nearest=null;
+ let distance=3.4;
+ for(const obj of objects){
+  if(!obj.userData.interactive)continue;
+  if(obj.userData.collected)continue;
+  const d=player.position.distanceTo(obj.position);
+  if(d<distance){
+   distance=d;
+   nearest=obj;
+  }
+ }
+ return nearest;
+}
+
+function enterCar(car){
+ drivenCar=car;
+ playerVisibleBeforeDriving=player.visible;
+ player.visible=false;
+ car.userData.speed=0;
+ status.textContent="Voiture : Z pour avancer, S pour reculer, Q/D pour tourner, E pour sortir.";
+}
+
+function exitCar(){
+ if(!drivenCar)return;
+ const car=drivenCar;
+ const side=new THREE.Vector3(1,0,0).applyAxisAngle(
+  new THREE.Vector3(0,1,0),car.rotation.y
+ );
+ player.position.copy(car.position).add(side.multiplyScalar(2.2));
+ player.position.y=0;
+ player.visible=playerVisibleBeforeDriving;
+ drivenCar=null;
+ status.textContent="Tu es sorti de la voiture.";
+}
+
+function interact(){
+ if(!gameRunning||!player)return;
+ if(drivenCar){
+  exitCar();
+  return;
+ }
+ const obj=nearestInteractive();
+ if(!obj){
+  status.textContent="Aucun objet interactif à proximité.";
+  return;
+ }
+ if(obj.userData.interactive==="chest"){
+  obj.userData.open=!obj.userData.open;
+  const lid=obj.getObjectByName("chestLid");
+  if(lid)lid.rotation.x=obj.userData.open?-.95:0;
+  status.textContent=obj.userData.open?"Coffre ouvert !":"Coffre fermé.";
+ }
+ else if(obj.userData.interactive==="coin"){
+  obj.userData.collected=true;
+  obj.visible=false;
+  status.textContent="Pièce récupérée !";
+ }
+ else if(obj.userData.interactive==="portal"){
+  const other=objects.find(o=>o!==obj&&o.userData.interactive==="portal");
+  if(other){
+   player.position.copy(other.position);
+   player.position.z+=2;
+   status.textContent="Téléportation réussie !";
+  }else{
+   player.position.x+=8;
+   status.textContent="Portail utilisé ! Ajoute un deuxième portail pour choisir une destination.";
+  }
+ }
+ else if(obj.userData.interactive==="car"){
+  enterCar(obj);
+ }
+}
+
+document.querySelector("#interactButton").addEventListener("click",interact);
+
+function startGame(){
+ if(!player)createPlayer();
+ gameRunning=true;
+ firstPerson=false;
+ savedCameraPosition=camera.position.clone();
+ savedTarget=orbit.target.clone();
+ orbit.enabled=false;
+ touchControls.classList.add("visible");
+ document.querySelector("#playGame").style.display="none";
+ document.querySelector("#stopGame").style.display="block";
+ document.querySelector("#viewMode").style.display="block";
+ status.textContent="Mode jeu : ZQSD ou flèches. E pour interagir.";
+}
+document.querySelector("#playGame").onclick=startGame;
+
+function stopGame(){
+ gameRunning=false;
+ if(drivenCar)exitCar();
+ if(player)player.visible=true;
+ touchControls.classList.remove("visible");
+ orbit.enabled=true;
+ if(savedCameraPosition)camera.position.copy(savedCameraPosition);
+ if(savedTarget)orbit.target.copy(savedTarget);
+ document.querySelector("#playGame").style.display="block";
+ document.querySelector("#stopGame").style.display="none";
+ document.querySelector("#viewMode").style.display="none";
+ status.textContent="Mode création.";
+}
+document.querySelector("#stopGame").onclick=stopGame;
+
+document.querySelector("#viewMode").onclick=()=>{
+ firstPerson=!firstPerson;
+ document.querySelector("#viewMode").textContent=firstPerson?"👁 Vue troisième personne":"👁 Vue première personne";
+};
+
+document.querySelector("#jumpButton").addEventListener("pointerdown",e=>{
+ e.preventDefault();
+ if(gameRunning&&!drivenCar&&playerGrounded){
+  playerVelocityY=JUMP_POWER;
+  playerGrounded=false;
+ }
+});
+
+window.addEventListener("keydown",e=>{
+ const key=e.key.toLowerCase();
+ pressedKeys[key]=true;
+ if(["arrowup","arrowdown","arrowleft","arrowright"," "].includes(key))e.preventDefault();
+ if(key==="e")interact();
+});
+window.addEventListener("keyup",e=>{
+ pressedKeys[e.key.toLowerCase()]=false;
+});
+
+document.querySelectorAll("[data-key]").forEach(button=>{
+ button.addEventListener("pointerdown",e=>{
+  e.preventDefault();
+  pressedKeys[button.dataset.key]=true;
+ });
+ const release=()=>{
+  pressedKeys[button.dataset.key]=false;
+ };
+ button.addEventListener("pointerup",release);
+ button.addEventListener("pointerleave",release);
+ button.addEventListener("pointercancel",release);
+});
+
+touchMode.addEventListener("change",()=>{
+ document.querySelector("#joystickArea").style.display=touchMode.value==="joystick"?"block":"none";
+ document.querySelector("#arrowsArea").style.display=touchMode.value==="arrows"?"block":"none";
+});
+
+joystick.addEventListener("pointerdown",e=>{
+ joystickPointer=e.pointerId;
+ joystick.setPointerCapture(e.pointerId);
+ updateJoystick(e);
+});
+joystick.addEventListener("pointermove",e=>{
+ if(e.pointerId===joystickPointer)updateJoystick(e);
+});
+function updateJoystick(e){
+ const rect=joystick.getBoundingClientRect();
+ const dx=e.clientX-(rect.left+rect.width/2);
+ const dy=e.clientY-(rect.top+rect.height/2);
+ const max=rect.width*.36;
+ const length=Math.hypot(dx,dy)||1;
+ joystickX=dx/Math.max(max,length);
+ joystickY=dy/Math.max(max,length);
+ joystickKnob.style.left=`${50+joystickX*36}%`;
+ joystickKnob.style.top=`${50+joystickY*36}%`;
+}
+function resetJoystick(){
+ joystickPointer=null;
+ joystickX=0;
+ joystickY=0;
+ joystickKnob.style.left="50%";
+ joystickKnob.style.top="50%";
+}
+joystick.addEventListener("pointerup",resetJoystick);
+joystick.addEventListener("pointercancel",resetJoystick);
+
+let lastTime=0;
+const clock=new THREE.Clock();
+
+function updateGame(delta){
+ if(!gameRunning||!player)return;
+ const forward=pressedKeys.z||pressedKeys.w||pressedKeys.arrowup||joystickY<-.2;
+ const backward=pressedKeys.s||pressedKeys.arrowdown||joystickY>.2;
+ const left=pressedKeys.q||pressedKeys.a||pressedKeys.arrowleft||joystickX<-.2;
+ const right=pressedKeys.d||pressedKeys.arrowright||joystickX>.2;
+
+ if(drivenCar){
+  let speed=drivenCar.userData.speed||0;
+  if(forward)speed+=12*delta;
+  if(backward)speed-=10*delta;
+  speed*=Math.pow(.94,delta*60);
+  speed=THREE.MathUtils.clamp(speed,-9,18);
+  drivenCar.userData.speed=speed;
+  if(left)drivenCar.rotation.y+=delta*(speed>=0?1:-1)*1.8;
+  if(right)drivenCar.rotation.y-=delta*(speed>=0?1:-1)*1.8;
+  const direction=new THREE.Vector3(0,0,-1).applyAxisAngle(
+   new THREE.Vector3(0,1,0),drivenCar.rotation.y
+  );
+  drivenCar.position.addScaledVector(direction,speed*delta);
+  const target=drivenCar.position.clone().add(new THREE.Vector3(0,1.5,0));
+  const cameraOffset=new THREE.Vector3(0,5,8).applyAxisAngle(
+   new THREE.Vector3(0,1,0),drivenCar.rotation.y
+  );
+  camera.position.lerp(target.clone().add(cameraOffset),Math.min(1,delta*5));
+  camera.lookAt(target);
+  return;
+ }
+
+ let moveForward=Number(forward)-Number(backward);
+ let moveSide=Number(right)-Number(left);
+ const moving=moveForward!==0||moveSide!==0;
 
  if(moving){
-  const length=Math.hypot(dx,dz);
-  dx/=length;dz/=length;
-  const cos=Math.cos(playerYaw),sin=Math.sin(playerYaw);
-  const worldX=dx*cos+dz*sin;
-  const worldZ=-dx*sin+dz*cos;
-  const speed=4.5*delta;
-  movePlayer(worldX*speed,worldZ*speed);
-  player.rotation.y=playerYaw+Math.atan2(dx,-dz);
- }
- if(!playerGrounded){
-  playerVelocityY-=GRAVITY*delta;
-  player.position.y+=playerVelocityY*delta;
-  if(player.position.y<=0){
-   player.position.y=0;playerVelocityY=0;playerGrounded=true;
+  const angle=Math.atan2(moveSide,moveForward);
+  playerYaw+=angle*delta*2.5;
+  const direction=new THREE.Vector3(
+   Math.sin(playerYaw),0,-Math.cos(playerYaw)
+  );
+  const speed=pressedKeys.shift?9:5;
+  const nextX=player.position.x+direction.x*moveForward*speed*delta;
+  const nextZ=player.position.z+direction.z*moveForward*speed*delta;
+  if(!collidesAt(nextX,player.position.z))player.position.x=nextX;
+  if(!collidesAt(player.position.x,nextZ))player.position.z=nextZ;
+  if(Math.abs(moveSide)>.1){
+   playerYaw+=moveSide*delta*1.5;
   }
  }
- const time=performance.now()*.012;
- const dancing=animationMode==="dance";
- const animateWalk=animationMode==="walk"||animationMode==="run"||(animationMode==="auto"&&moving);
- const swing=animationMode==="run"?.95:.65;
 
- if(dancing){
-  leftArm.rotation.z=Math.sin(time)*.8;
-  rightArm.rotation.z=-Math.sin(time)*.8;
-  leftLeg.rotation.x=Math.sin(time*1.5)*.45;
-  rightLeg.rotation.x=-Math.sin(time*1.5)*.45;
- }else if(animateWalk){
-  leftLeg.rotation.x=Math.sin(time)*swing;
-  rightLeg.rotation.x=-Math.sin(time)*.65;
-  leftArm.rotation.x=-Math.sin(time)*.45;
-  rightArm.rotation.x=Math.sin(time)*.45;
- }else{
-  leftLeg.rotation.x=0;rightLeg.rotation.x=0;
-  leftArm.rotation.x=0;rightArm.rotation.x=0;
-  leftArm.rotation.z=0;rightArm.rotation.z=0;
- }
+ playerVelocityY-=GRAVITY*delta;
+ player.position.y+=playerVelocityY*delta;
+ if(player.position.y<=0){
+  player.position.y=0;
+  playerVelocityY=0;
+  playerGrounded=true;
+ }else playerGrounded=false;
 
+ player.rotation.y=playerYaw;
+ const t=clock.elapsedTime;
+ const activeAnimation=animationMode==="auto"?(moving?"walk":"idle"):animationMode;
+ const swing=activeAnimation==="walk"?.55:activeAnimation==="run"?1:activeAnimation==="dance"?.9:0;
+ if(leftLeg)leftLeg.rotation.x=Math.sin(t*8)*swing;
+ if(rightLeg)rightLeg.rotation.x=-Math.sin(t*8)*swing;
+ if(leftArm)leftArm.rotation.x=-Math.sin(t*8)*swing*.7;
+ if(rightArm)rightArm.rotation.x=Math.sin(t*8)*swing*.7;
+ if(activeAnimation==="dance"){
+  player.rotation.z=Math.sin(t*5)*.12;
+ }else player.rotation.z=0;
+
+ const target=player.position.clone().add(new THREE.Vector3(0,firstPerson?PLAYER_EYE_HEIGHT:1.5,0));
  if(firstPerson){
-  const direction=new THREE.Vector3(
-   -Math.sin(playerYaw)*Math.cos(playerPitch),
-   Math.sin(playerPitch),
-   -Math.cos(playerYaw)*Math.cos(playerPitch)
-  );
-  camera.position.set(player.position.x,player.position.y+PLAYER_EYE_HEIGHT,player.position.z);
-  camera.lookAt(camera.position.clone().add(direction));
+  camera.position.copy(target);
+  camera.rotation.order="YXZ";
+  camera.rotation.y=playerYaw;
+  camera.rotation.x=playerPitch;
  }else{
-  const cameraOffset=new THREE.Vector3(0,4,7);
-  const wantedPosition=player.position.clone().add(cameraOffset);
-  camera.position.lerp(wantedPosition,.08);
-  camera.lookAt(player.position.x,player.position.y+1.5,player.position.z);
+  const offset=new THREE.Vector3(0,4,7).applyAxisAngle(
+   new THREE.Vector3(0,1,0),playerYaw
+  );
+  camera.position.lerp(target.clone().add(offset),Math.min(1,delta*5));
+  camera.lookAt(target);
  }
 }
-document.querySelector("#createPlayer").onclick=createPlayer;
-document.querySelector("#playGame").onclick=startGame;
-document.querySelector("#stopGame").onclick=stopGame;
-document.querySelector("#viewMode").onclick=toggleView;
 
-/* SAUVEGARDE */
-function projectData(){
- return {
-  version:2,
-  objects:objects.map(m=>({
-   name:m.name,
-   kind:m.userData.kind,
-   color:getObjectColor(m),
-   position:m.position.toArray(),
-   rotation:[m.rotation.x,m.rotation.y,m.rotation.z],
-   scale:m.scale.toArray()
-  }))
- };
+function updateWeather(delta){
+ if(!weatherParticles)return;
+ const positions=weatherParticles.geometry.attributes.position;
+ for(let i=0;i<positions.count;i++){
+  let y=positions.getY(i);
+  y-=delta*(weatherKind==="rain"?13:2.5);
+  if(y<0)y=18;
+  positions.setY(i,y);
+ }
+ positions.needsUpdate=true;
 }
-function download(blob,filename){
+
+function animate(){
+ requestAnimationFrame(animate);
+ const delta=Math.min(clock.getDelta(),.05);
+ if(gameRunning)updateGame(delta);
+ if(weatherParticles)updateWeather(delta);
+ if(!gameRunning)orbit.update();
+ renderer.render(scene,camera);
+}
+animate();
+
+/* SAUVEGARDE DU PROJET */
+document.querySelector("#save").onclick=()=>{
+ const data=objects.map(obj=>{
+  return {
+   kind:obj.userData.kind,
+   name:obj.userData.name,
+   position:obj.position.toArray(),
+   rotation:obj.rotation.toArray(),
+   scale:obj.scale.toArray(),
+   color:obj.material&&obj.material.color?"#"+obj.material.color.getHexString():null,
+   terrainType:obj.userData.terrainType
+  };
+ });
+ const blob=new Blob([JSON.stringify(data,null,2)],{type:"application/json"});
  const url=URL.createObjectURL(blob);
  const a=document.createElement("a");
- a.href=url;a.download=filename;a.click();
- setTimeout(()=>URL.revokeObjectURL(url),1000);
-}
-document.querySelector("#save").onclick=()=>{
- const blob=new Blob([JSON.stringify(projectData(),null,2)],{type:"application/json"});
- download(blob,"mon-projet-3d.json");
- status.textContent="Projet sauvegardé !";
+ a.href=url;
+ a.download="mon-projet-3d.json";
+ a.click();
+ URL.revokeObjectURL(url);
+ status.textContent="Projet sauvegardé.";
 };
-document.querySelector("#open").onclick=()=>document.querySelector("#file").click();
 
-document.querySelector("#file").onchange=async e=>{
+document.querySelector("#open").onclick=()=>document.querySelector("#file").click();
+document.querySelector("#file").addEventListener("change",async e=>{
  const file=e.target.files[0];
  if(!file)return;
  try{
   const data=JSON.parse(await file.text());
-  if(!Array.isArray(data.objects))throw new Error("Fichier invalide");
-  objects.slice().forEach(m=>{scene.remove(m);disposeObject(m);});
-  objects.length=0;transform.detach();selected=null;number=1;
-  const allowedTypes=["cube","sphere","cylinder","ground","tree","house","car","rock","table","chest"];
-  data.objects.forEach(item=>{
-   const type=allowedTypes.includes(item.kind)?item.kind:"cube";
-   const mesh=makeObject(type,item.color||"#9b75e8");
-   mesh.name=item.name||"Objet";
-   mesh.position.fromArray(item.position||[0,.8,0]);
-   mesh.rotation.set(...(item.rotation||[0,0,0]));
-   mesh.scale.fromArray(item.scale||[1,1,1]);
-   scene.add(mesh);objects.push(mesh);number++;
+  objects.forEach(obj=>scene.remove(obj));
+  objects.length=0;
+  selectObject(null);
+  data.forEach(item=>{
+   let obj;
+   if(item.kind==="terrain"){
+    addTerrain(item.terrainType||"flat");
+    obj=objects[objects.length-1];
+   }else if(libraryInfo[item.kind]){
+    obj=makeLibraryObject(item.kind,item.color||undefined);
+   }else{
+    addPrimitive(item.kind||"cube");
+    obj=objects[objects.length-1];
+   }
+   if(item.name)obj.userData.name=item.name;
+   if(item.position)obj.position.fromArray(item.position);
+   if(item.rotation)obj.rotation.fromArray(item.rotation);
+   if(item.scale)obj.scale.fromArray(item.scale);
   });
-  select(null);
-  status.textContent="Projet ouvert !";
- }catch(err){
-  alert("Impossible d'ouvrir le projet : "+err.message);
+  updateObjectList();
+  status.textContent="Projet chargé.";
+ }catch(error){
+  alert("Impossible de lire ce fichier.");
+  console.error(error);
  }
  e.target.value="";
-};
+});
 
 /* EXPORT GLB */
 document.querySelector("#export").onclick=()=>{
- const group=new THREE.Group();
- objects.forEach(m=>group.add(m.clone(true)));
- new GLTFExporter().parse(group,result=>{
-  download(new Blob([result],{type:"model/gltf-binary"}),"modele-3d.glb");
-  status.textContent="Modèle exporté !";
- },err=>alert("Erreur d'export : "+err.message),{binary:true});
+ const exporter=new GLTFExporter();
+ exporter.parse(scene,result=>{
+  const blob=new Blob([result],{type:"application/octet-stream"});
+  const url=URL.createObjectURL(blob);
+  const a=document.createElement("a");
+  a.href=url;
+  a.download="modele-3d.glb";
+  a.click();
+  URL.revokeObjectURL(url);
+ },error=>{
+  console.error(error);
+  alert("Erreur pendant l'export.");
+ },{binary:true});
 };
 
 /* TUTORIEL */
-const tutorial=document.querySelector("#tutorial");
-const tutorialTitle=document.querySelector("#tutorialTitle");
-const tutorialText=document.querySelector("#tutorialText");
-const tutorialStep=document.querySelector("#tutorialStep");
-const tutorialBar=document.querySelector("#tutorialBar");
-const tutorialPrevious=document.querySelector("#tutorialPrevious");
-const tutorialNext=document.querySelector("#tutorialNext");
-const tutorialSkip=document.querySelector("#tutorialSkip");
-
 const tutorialPages=[
- {title:"Bienvenue dans le modélisateur 3D ! 🧊",text:"Tu peux créer tes propres objets en trois dimensions, construire des décors et même tester ton propre petit jeu. Ce guide va te montrer comment commencer."},
- {title:"1. Ajouter des objets 🧱",text:"Dans le panneau de gauche, clique sur Cube, Sphère ou Cylindre pour ajouter un objet dans ta scène. Tu peux aussi ajouter un sol."},
- {title:"2. Utiliser la bibliothèque 📚",text:"La bibliothèque contient des arbres, maisons, voitures, rochers, tables et coffres. Clique sur un bouton pour ajouter l'objet à ta scène."},
- {title:"3. Créer un paysage 🏔️",text:"Dans Terrain, choisis Plat, Collines, Montagnes ou Île pour ajouter un décor personnalisable à ta scène."},
- {title:"4. Personnage et ambiance 🎨",text:"Personnalise les couleurs de ton personnage. Choisis la météo et l’ambiance dans les menus : soleil, pluie, neige, brouillard, journée, coucher de soleil ou nuit."},
- {title:"5. Interactions et animations 🎮",text:"Ajoute des coffres, pièces et portails. En mode jeu, approche-toi et appuie sur E. Tu peux aussi choisir une animation pour ton personnage."},
- {title:"6. Construire ton jeu 🎮",text:"Clique sur « Créer mon personnage 3D », puis sur « Tester le jeu ». Utilise ZQSD ou les flèches du clavier. Sur téléphone, utilise le joystick ou les flèches tactiles."},
- {title:"7. Sauvegarder ton travail 💾",text:"« Sauvegarder le projet » crée un fichier que tu pourras rouvrir avec « Ouvrir un projet ». L'export GLB permet d'utiliser ton modèle dans d'autres logiciels 3D. C'est parti !"}
+ ["Bienvenue dans le modélisateur 3D ! 🧊","Tu peux créer tes propres scènes, ajouter des objets et fabriquer un petit jeu."],
+ ["Ajouter des objets","Utilise les boutons Cube, Sphère et Cylindre ou choisis un objet dans la bibliothèque 3D."],
+ ["Modifier les objets","Sélectionne un objet puis utilise Déplacer, Tourner ou Redimensionner pour le modifier."],
+ ["Créer un terrain","Choisis Plat, Collines, Montagnes ou Île pour ajouter un paysage."],
+ ["Personnage et voiture","Crée ton personnage, lance le jeu et approche-toi d'une voiture. Appuie sur E pour monter ou descendre."],
+ ["Météo et ambiance","Choisis la pluie, la neige ou le brouillard, puis change l'ambiance entre jour, coucher de soleil et nuit."],
+ ["Interactions","Approche-toi d'un coffre, d'une pièce ou d'un portail et appuie sur E pour interagir."],
+ ["C'est parti !","Teste ton jeu avec ZQSD ou les flèches. Appuie sur E près des objets interactifs. Tu peux rouvrir ces astuces avec le bouton en haut."]
 ];
 let tutorialIndex=0;
-function updateTutorial(){
- const page=tutorialPages[tutorialIndex],total=tutorialPages.length;
- tutorialTitle.textContent=page.title;
- tutorialText.textContent=page.text;
- tutorialStep.textContent=`Étape ${tutorialIndex+1} sur ${total}`;
- tutorialBar.style.width=((tutorialIndex+1)/total*100)+"%";
- tutorialPrevious.disabled=tutorialIndex===0;
- tutorialNext.textContent=tutorialIndex===total-1?"Terminer ✓":"Suivant →";
- tutorialSkip.textContent=tutorialIndex===total-1?"Fermer":"Passer";
-}
 function showTutorial(){
- tutorialIndex=0;updateTutorial();tutorial.classList.add("visible");
+ tutorialIndex=0;
+ document.querySelector("#tutorial").classList.add("visible");
+ renderTutorial();
 }
-function closeTutorial(){
- tutorial.classList.remove("visible");
- try{localStorage.setItem("modeleur3d_tutoriel_vu","oui");}catch(error){}
+function renderTutorial(){
+ const page=tutorialPages[tutorialIndex];
+ document.querySelector("#tutorialStep").textContent=`Étape ${tutorialIndex+1} sur ${tutorialPages.length}`;
+ document.querySelector("#tutorialTitle").textContent=page[0];
+ document.querySelector("#tutorialText").textContent=page[1];
+ document.querySelector("#tutorialBar").style.width=((tutorialIndex+1)/tutorialPages.length*100)+"%";
+ document.querySelector("#tutorialPrevious").disabled=tutorialIndex===0;
+ document.querySelector("#tutorialNext").textContent=tutorialIndex===tutorialPages.length-1?"Terminer":"Suivant →";
 }
-tutorialNext.addEventListener("click",()=>{
- if(tutorialIndex<tutorialPages.length-1){tutorialIndex++;updateTutorial();}
- else closeTutorial();
-});
-tutorialPrevious.addEventListener("click",()=>{
- if(tutorialIndex>0){tutorialIndex--;updateTutorial();}
-});
-tutorialSkip.addEventListener("click",closeTutorial);
-document.querySelector("#helpButton").addEventListener("click",showTutorial);
-tutorial.addEventListener("click",e=>{if(e.target===tutorial)closeTutorial();});
-try{
- if(localStorage.getItem("modeleur3d_tutoriel_vu")!=="oui")showTutorial();
-}catch(error){showTutorial();}
+document.querySelector("#tutorialPrevious").onclick=()=>{
+ if(tutorialIndex>0){tutorialIndex--;renderTutorial();}
+};
+document.querySelector("#tutorialNext").onclick=()=>{
+ if(tutorialIndex<tutorialPages.length-1){tutorialIndex++;renderTutorial();}
+ else document.querySelector("#tutorial").classList.remove("visible");
+};
+document.querySelector("#tutorialSkip").onclick=()=>{
+ document.querySelector("#tutorial").classList.remove("visible");
+};
+document.querySelector("#helpButton").onclick=showTutorial;
 
-/* BOUCLE PRINCIPALE */
-let previousTime=performance.now();
-function animate(){
- requestAnimationFrame(animate);
- const now=performance.now();
- const delta=Math.min((now-previousTime)/1000,.05);
- previousTime=now;
- if(gameRunning)updatePlayer(delta);
- else orbit.update();
- if(weatherParticles){
-  const a=weatherParticles.geometry.attributes.position;
-  for(let i=0;i<a.count;i++){
-   a.array[i*3+1]-=delta*(weatherKind==="rain"?13:2.2);
-   if(a.array[i*3+1]<0){
-    a.array[i*3+1]=18;
-    a.array[i*3]=(Math.random()-.5)*35;
-    a.array[i*3+2]=(Math.random()-.5)*35;
-   }
-  }
-  a.needsUpdate=true;
- }
- renderer.render(scene,camera);
+if(!localStorage.getItem("modele3d_tuto_vu")){
+ showTutorial();
+ localStorage.setItem("modele3d_tuto_vu","oui");
 }
-animate();
-status.textContent="Prêt ! Ajoute ton premier objet.";
+
+window.addEventListener("resize",resize);
+status.textContent="Modélisateur 3D prêt !";
 </script>
 </body>
+</html>
