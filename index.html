@@ -8,333 +8,44 @@
   <link rel="stylesheet" href="theme.css">
 
   <style>
-    .home-main {
-      width: min(100% - 48px, 1160px);
-      margin: 0 auto;
-    }
-
-    .home-hero {
-      padding: clamp(56px, 9vw, 112px) 0 50px;
-    }
-
-    .home-hero .eyebrow {
-      margin: 0 0 12px;
-    }
-
-    .home-hero h1 {
-      margin: 0;
-      font-size: clamp(3.4rem, 10vw, 6.7rem);
-      font-weight: 900;
-      letter-spacing: -0.065em;
-      line-height: 0.98;
-    }
-
-    .home-hero p:last-child {
-      max-width: 620px;
-      margin: 20px 0 0;
-      color: #d3cce3;
-      font-size: clamp(1.05rem, 2.4vw, 1.3rem);
-    }
-
-    .section-heading {
-      display: flex;
-      align-items: baseline;
-      gap: 12px;
-      margin: 0 0 20px;
-      font-size: clamp(1.6rem, 4vw, 2rem);
-      letter-spacing: -0.03em;
-    }
-
-    .section-heading span {
-      color: var(--faint);
-      font-size: 0.9rem;
-      font-weight: 700;
-    }
-
-    .categories {
-      display: grid;
-      grid-template-columns: repeat(2, minmax(0, 1fr));
-      gap: 20px;
-      padding-bottom: 88px;
-    }
-
-    .featured {
-      display: flex;
-      min-height: 270px;
-      flex-direction: column;
-      align-items: flex-start;
-      padding: clamp(24px, 4vw, 36px);
-      border: 1px solid var(--line);
-      border-radius: 22px;
-      background: linear-gradient(145deg, rgb(25 19 38 / 95%), var(--surface));
-      box-shadow: 0 24px 70px rgb(0 0 0 / 24%);
-      transition: transform 220ms ease, border-color 220ms ease, box-shadow 220ms ease;
-    }
-
-    .featured:hover {
-      transform: translateY(-4px);
-      border-color: var(--line-strong);
-      box-shadow: 0 28px 65px -28px rgb(180 154 255 / 55%);
-    }
-
-    .featured .eyebrow {
-      margin: 0 0 12px;
-    }
-
-    .featured h2 {
-      margin: 0;
-      font-size: clamp(1.7rem, 4vw, 2.15rem);
-      letter-spacing: -0.035em;
-    }
-
-    .description {
-      flex: 1;
-      margin: 12px 0 24px;
-      color: var(--muted);
-      font-size: 1rem;
-      line-height: 1.65;
-    }
-
-    .button-group {
-      display: flex;
-      flex-wrap: wrap;
-      gap: 10px;
-    }
-
-    .category-link {
-      min-height: 40px;
-      padding: 0 12px;
-      font-size: 0.82rem;
-    }
-
-    .contact-section {
-      scroll-margin-top: 88px;
-      padding: 0 0 72px;
-    }
-
-    .contact-card {
-      padding: clamp(24px, 4vw, 36px);
-      border: 1px solid var(--line);
-      border-radius: 22px;
-      background: linear-gradient(145deg, rgb(25 19 38 / 95%), var(--surface));
-      box-shadow: 0 24px 70px rgb(0 0 0 / 24%);
-    }
-
-    .contact-card h2 {
-      margin: 6px 0 10px;
-      font-size: clamp(1.8rem, 4vw, 2.5rem);
-      letter-spacing: -0.04em;
-    }
-
-    .contact-intro {
-      margin: 0 0 26px;
-      color: var(--muted);
-      line-height: 1.6;
-    }
-
-    .feedback-form {
-      display: grid;
-      grid-template-columns: repeat(2, minmax(0, 1fr));
-      gap: 18px;
-    }
-
-    .feedback-field {
-      display: flex;
-      flex-direction: column;
-      gap: 8px;
-    }
-
-    .feedback-field.full {
-      grid-column: 1 / -1;
-    }
-
-    .feedback-field label {
-      font-weight: 700;
-      font-size: 0.94rem;
-    }
-
-    .feedback-field input,
-    .feedback-field select,
-    .feedback-field textarea {
-      width: 100%;
-      box-sizing: border-box;
-      min-height: 46px;
-      padding: 12px 14px;
-      border: 1px solid var(--line-strong);
-      border-radius: 12px;
-      background: var(--background);
-      color: var(--text);
-      font: inherit;
-      outline: none;
-    }
-
-    .feedback-field textarea {
-      min-height: 145px;
-      resize: vertical;
-    }
-
-    .feedback-field input:focus,
-    .feedback-field select:focus,
-    .feedback-field textarea:focus {
-      border-color: #b49aff;
-      box-shadow: 0 0 0 3px rgb(180 154 255 / 15%);
-    }
-
-    .feedback-field input::placeholder,
-    .feedback-field textarea::placeholder {
-      color: var(--faint);
-    }
-
-    .feedback-submit {
-      min-height: 48px;
-      padding: 0 22px;
-      border: 0;
-      border-radius: 12px;
-      background: var(--gradient);
-      color: var(--background);
-      font: inherit;
-      font-weight: 800;
-      cursor: pointer;
-      transition: transform 180ms ease, opacity 180ms ease;
-    }
-
-    .feedback-submit:hover {
-      transform: translateY(-2px);
-    }
-
-    .feedback-submit:disabled {
-      opacity: 0.6;
-      cursor: wait;
-      transform: none;
-    }
-
-    .feedback-status {
-      grid-column: 1 / -1;
-      margin: 0;
-      padding: 12px 14px;
-      border-radius: 12px;
-      line-height: 1.5;
-    }
-
-    .feedback-status.success {
-      color: #bbf7d0;
-      background: rgb(34 197 94 / 12%);
-      border: 1px solid rgb(34 197 94 / 30%);
-    }
-
-    .feedback-status.error {
-      color: #fecaca;
-      background: rgb(239 68 68 / 12%);
-      border: 1px solid rgb(239 68 68 / 30%);
-    }
-
-    .feedback-note {
-      margin: 16px 0 0;
-      color: var(--faint);
-      font-size: 0.85rem;
-      line-height: 1.5;
-    }
-
-    .feedback-honey {
-      position: absolute;
-      left: -10000px;
-      width: 1px;
-      height: 1px;
-      overflow: hidden;
-    }
-
-    .admin-dialog {
-      width: min(calc(100% - 32px), 420px);
-      padding: 28px;
-      border: 1px solid var(--line-strong);
-      border-radius: 20px;
-      background: var(--surface-raised);
-      color: var(--text);
-      box-shadow: 0 24px 70px rgb(0 0 0 / 55%);
-    }
-
-    .admin-dialog::backdrop {
-      background: rgb(4 2 8 / 78%);
-      backdrop-filter: blur(8px);
-    }
-
-    .admin-dialog h2 {
-      margin: 0 0 10px;
-      letter-spacing: -0.03em;
-    }
-
-    .admin-dialog p {
-      color: var(--muted);
-      line-height: 1.5;
-    }
-
-    .admin-dialog label {
-      display: block;
-      margin: 20px 0 8px;
-      font-weight: 700;
-    }
-
-    .admin-dialog input {
-      width: 100%;
-      min-height: 46px;
-      padding: 0 12px;
-      border: 1px solid var(--line-strong);
-      border-radius: 11px;
-      background: var(--background);
-      color: var(--text);
-    }
-
-    .admin-error {
-      margin: 10px 0 0;
-      color: #fda4af !important;
-    }
-
-    .admin-actions {
-      display: flex;
-      justify-content: flex-end;
-      gap: 10px;
-      margin-top: 24px;
-    }
-
-    .admin-actions button {
-      min-height: 42px;
-      padding: 0 14px;
-      border: 1px solid transparent;
-      border-radius: 10px;
-      background: var(--gradient);
-      color: var(--background);
-      font-weight: 750;
-      cursor: pointer;
-    }
-
-    .admin-actions .admin-cancel {
-      border-color: var(--line-strong);
-      background: transparent;
-      color: var(--text);
-    }
-
-    @media (max-width: 700px) {
-      .home-main {
-        width: min(100% - 32px, 1160px);
-      }
-
-      .categories {
-        grid-template-columns: 1fr;
-        gap: 14px;
-        padding-bottom: 56px;
-      }
-
-      .featured {
-        min-height: 240px;
-      }
-
-      .feedback-form {
-        grid-template-columns: 1fr;
-      }
-
-      .feedback-field.full {
-        grid-column: auto;
-      }
+    .home-main{width:min(100% - 48px,1160px);margin:0 auto}
+    .home-hero{padding:clamp(56px,9vw,112px) 0 50px}
+    .home-hero .eyebrow{margin:0 0 12px}
+    .home-hero h1{margin:0;font-size:clamp(3.4rem,10vw,6.7rem);font-weight:900;letter-spacing:-.065em;line-height:.98}
+    .home-hero p:last-child{max-width:620px;margin:20px 0 0;color:#d3cce3;font-size:clamp(1.05rem,2.4vw,1.3rem)}
+    .section-heading{display:flex;align-items:baseline;gap:12px;margin:0 0 20px;font-size:clamp(1.6rem,4vw,2rem);letter-spacing:-.03em}
+    .section-heading span{color:var(--faint);font-size:.9rem;font-weight:700}
+    .categories{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:20px;padding-bottom:88px}
+    .featured{display:flex;min-height:270px;flex-direction:column;align-items:flex-start;padding:clamp(24px,4vw,36px);border:1px solid var(--line);border-radius:22px;background:linear-gradient(145deg,rgb(25 19 38 / 95%),var(--surface));box-shadow:0 24px 70px rgb(0 0 0 / 24%);transition:transform 220ms ease,border-color 220ms ease}
+    .featured:hover{transform:translateY(-4px);border-color:var(--line-strong)}
+    .featured .eyebrow{margin:0 0 12px}
+    .featured h2{margin:0;font-size:clamp(1.7rem,4vw,2.15rem);letter-spacing:-.035em}
+    .description{flex:1;margin:12px 0 24px;color:var(--muted);font-size:1rem;line-height:1.65}
+    .button-group{display:flex;flex-wrap:wrap;gap:10px}
+    .contact-section{scroll-margin-top:88px;padding:0 0 72px}
+    .contact-card{padding:clamp(24px,4vw,36px);border:1px solid var(--line);border-radius:22px;background:linear-gradient(145deg,rgb(25 19 38 / 95%),var(--surface));box-shadow:0 24px 70px rgb(0 0 0 / 24%)}
+    .contact-card h2{margin:6px 0 10px;font-size:clamp(1.8rem,4vw,2.5rem);letter-spacing:-.04em}
+    .contact-intro{margin:0 0 26px;color:var(--muted);line-height:1.6}
+    .feedback-form{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:18px}
+    .feedback-field{display:flex;flex-direction:column;gap:8px}
+    .feedback-field.full{grid-column:1/-1}
+    .feedback-field label{font-weight:700;font-size:.94rem}
+    .feedback-field input,.feedback-field select,.feedback-field textarea{width:100%;box-sizing:border-box;min-height:46px;padding:12px 14px;border:1px solid var(--line-strong);border-radius:12px;background:var(--background);color:var(--text);font:inherit;outline:none}
+    .feedback-field textarea{min-height:145px;resize:vertical}
+    .feedback-field input:focus,.feedback-field select:focus,.feedback-field textarea:focus{border-color:#b49aff;box-shadow:0 0 0 3px rgb(180 154 255 / 15%)}
+    .feedback-submit{min-height:48px;padding:0 22px;border:0;border-radius:12px;background:var(--gradient);color:var(--background);font:inherit;font-weight:800;cursor:pointer}
+    .feedback-submit:disabled{opacity:.6;cursor:wait}
+    .feedback-status{grid-column:1/-1;margin:0;padding:12px 14px;border-radius:12px;line-height:1.5}
+    .feedback-status.success{color:#bbf7d0;background:rgb(34 197 94 / 12%);border:1px solid rgb(34 197 94 / 30%)}
+    .feedback-status.error{color:#fecaca;background:rgb(239 68 68 / 12%);border:1px solid rgb(239 68 68 / 30%)}
+    .feedback-note{margin:16px 0 0;color:var(--faint);font-size:.85rem;line-height:1.5}
+    .feedback-honey{position:absolute;left:-10000px;width:1px;height:1px;overflow:hidden}
+    @media(max-width:700px){
+      .home-main{width:min(100% - 32px,1160px)}
+      .categories{grid-template-columns:1fr;gap:14px;padding-bottom:56px}
+      .featured{min-height:240px}
+      .feedback-form{grid-template-columns:1fr}
+      .feedback-field.full{grid-column:auto}
     }
   </style>
 </head>
@@ -346,24 +57,14 @@
         <span class="site-brand-mark" aria-hidden="true">B</span>
         <span>bebouse42</span>
       </a>
-
       <div class="site-nav-links">
         <a href="#sites">Mes sites</a>
         <a href="#contact">Avis</a>
       </div>
-
       <div class="site-actions">
-        <button class="button button-quiet category-link" id="category-link" type="button" hidden>
-          Ajouter une catégorie
-        </button>
-
-        <button class="button button-quiet category-link" id="questions-link" type="button" hidden>
-          Gérer les questions
-        </button>
-
-        <button class="button button-primary admin-toggle" id="admin-toggle" type="button" aria-pressed="false">
-          Passer en mode admin
-        </button>
+        <a class="button button-primary" href="https://script.google.com/macros/s/AKfycbyNyMqqkpn7tGWexDR09uQK-zW08vsM3k7DhnxxDL8R4c4OZ4PV6vxQcIdVm0LvvX_s/exec?admin=1">
+          Administration
+        </a>
       </div>
     </div>
   </nav>
@@ -377,229 +78,233 @@
 
     <section id="sites" aria-labelledby="sites-heading">
       <h2 class="section-heading" id="sites-heading">
-        À découvrir <span>03 projets</span>
+        À découvrir <span id="category-count">03 projets</span>
       </h2>
-
-      <div class="categories">
-        <article class="featured" aria-labelledby="featured-title">
+      <div class="categories" id="categories">
+        <article class="featured">
           <p class="eyebrow">🎮 Jeux</p>
-          <h2 id="featured-title">Jeux en vedette</h2>
-          <p class="description">
-            Retrouve une sélection de jeux à découvrir et à ajouter au fil du temps.
-          </p>
+          <h2>Jeux en vedette</h2>
+          <p class="description">Retrouve une sélection de jeux à découvrir et à ajouter au fil du temps.</p>
           <div class="button-group">
-            <a class="button button-primary" href="https://bebouse42.github.io/jeux-vedette/">
-              Explorer les jeux <span aria-hidden="true">→</span>
-            </a>
+            <a class="button button-primary" href="https://bebouse42.github.io/jeux-vedette/">Explorer les jeux →</a>
           </div>
         </article>
-
-        <article class="featured" aria-labelledby="ai-category-title">
+        <article class="featured">
           <p class="eyebrow">🤖 Assistant</p>
-          <h2 id="ai-category-title">IH (Intéligence Humaine)</h2>
-          <p class="description">
-            Une page pour poser tes questions et échanger simplement.
-          </p>
+          <h2>IH (Intéligence Humaine)</h2>
+          <p class="description">Une page pour poser tes questions et échanger simplement.</p>
           <div class="button-group">
-            <a class="button button-primary" href="https://bebouse42.github.io/ai-humaine/?v=20261212">
-              Découvrir IH (Intéligence Humaine) <span aria-hidden="true">→</span>
-            </a>
+            <a class="button button-primary" href="https://bebouse42.github.io/ai-humaine/?v=20261212">Découvrir IH →</a>
           </div>
         </article>
-
-        <article class="featured" aria-labelledby="modelisateur-title">
+        <article class="featured">
           <p class="eyebrow">🌍 Création 3D</p>
-          <h2 id="modelisateur-title">Modélisateur 3D</h2>
-          <p class="description">
-            Crée tes propres objets, construis des mondes en 3D
-            et transforme tes créations en jeux vidéo.
-          </p>
+          <h2>Modélisateur 3D</h2>
+          <p class="description">Crée tes propres objets, construis des mondes en 3D et transforme tes créations en jeux vidéo.</p>
           <div class="button-group">
-            <a class="button button-primary" href="https://bebouse42.github.io/modelisateur-3d/">
-              Créer en 3D <span aria-hidden="true">→</span>
-            </a>
+            <a class="button button-primary" href="https://bebouse42.github.io/modelisateur-3d/">Créer en 3D →</a>
           </div>
         </article>
       </div>
     </section>
 
-    <!-- ACCÈS À LA MESSAGERIE PRIVÉE -->
     <section class="contact-section" id="contact" aria-labelledby="contact-heading">
       <div class="contact-card">
-        <p class="eyebrow">💬 Discussion privée</p>
+        <p class="eyebrow">Ton avis compte !</p>
         <h2 id="contact-heading">Une idée, un bug ou une suggestion ?</h2>
-        <p class="contact-intro">
-          Ouvre la messagerie privée pour m'envoyer un message.
-          Choisis ton pseudo et ton code personnel : tu pourras ensuite retrouver
-          la conversation et lire mes réponses avec les mêmes identifiants.
-        </p>
+        <p class="contact-intro">Tu peux m'envoyer un message directement depuis ce formulaire. Les messages seront envoyés à mon adresse e-mail.</p>
 
-        <div class="button-group">
-          <a
-            class="button button-primary"
-            href="https://script.google.com/macros/s/AKfycbzoNQlguKdOChi9iiL_cz5v8gLlN5eUrFDeAd9sKlhYL8U9X9sVD4c0WZ1N-i3WQs6X/exec"
-            target="_blank"
-            rel="noopener noreferrer"
-          >
-            Ouvrir la messagerie privée <span aria-hidden="true">→</span>
-          </a>
-        </div>
-
-        <p class="feedback-note">
-          Garde ton pseudo et ton code : ils te permettront de retrouver ta conversation.
-          Ne partage pas ton code avec d'autres personnes.
-        </p>
+        <form class="feedback-form" id="feedback-form">
+          <div class="feedback-field">
+            <label for="feedback-type">Type de message *</label>
+            <select id="feedback-type" name="type" required>
+              <option value="">Choisir une catégorie</option>
+              <option value="Suggestion d'amélioration">Suggestion d'amélioration</option>
+              <option value="Bug">Signaler un bug</option>
+              <option value="Avis">Donner mon avis</option>
+              <option value="Autre">Autre</option>
+            </select>
+          </div>
+          <div class="feedback-field">
+            <label for="feedback-project">Projet concerné</label>
+            <select id="feedback-project" name="projet">
+              <option value="Tous les projets">Tous les projets</option>
+              <option value="Page d'accueil">Page d'accueil</option>
+              <option value="Jeux en vedette">Jeux en vedette</option>
+              <option value="IH">IH</option>
+              <option value="Modélisateur 3D">Modélisateur 3D</option>
+              <option value="Autre">Autre</option>
+            </select>
+          </div>
+          <div class="feedback-field">
+            <label for="feedback-pseudo">Ton pseudo (facultatif)</label>
+            <input id="feedback-pseudo" name="pseudo" type="text" maxlength="60" placeholder="Ton pseudo">
+          </div>
+          <div class="feedback-field">
+            <label for="feedback-email">Ton e-mail (facultatif)</label>
+            <input id="feedback-email" name="email" type="email" maxlength="150" placeholder="Pour recevoir une réponse">
+          </div>
+          <div class="feedback-field full">
+            <label for="feedback-message">Ton message *</label>
+            <textarea id="feedback-message" name="message" maxlength="3000" required placeholder="Écris ton message ici..."></textarea>
+          </div>
+          <div class="feedback-honey" aria-hidden="true">
+            <label for="feedback-website">Ne pas remplir</label>
+            <input id="feedback-website" name="website" type="text" tabindex="-1" autocomplete="off">
+          </div>
+          <div class="feedback-field full">
+            <button class="feedback-submit" id="feedback-submit" type="submit">Envoyer mon message →</button>
+          </div>
+          <p class="feedback-status" id="feedback-status" role="status" aria-live="polite" hidden></p>
+        </form>
+        <p class="feedback-note">Les champs marqués d'une * sont obligatoires. Ton e-mail est facultatif.</p>
       </div>
     </section>
   </main>
 
-  <dialog class="admin-dialog" id="admin-dialog" aria-labelledby="admin-title">
-    <form id="admin-form">
-      <h2 id="admin-title">Mode administrateur</h2>
-      <p>Saisis le mot de passe pour continuer.</p>
-
-      <label for="admin-password">Mot de passe</label>
-      <input id="admin-password" type="password" autocomplete="current-password" required autofocus>
-
-      <p class="admin-error" id="admin-error" role="alert" hidden>
-        Mot de passe incorrect.
-      </p>
-
-      <div class="admin-actions">
-        <button class="admin-cancel" id="admin-cancel" type="button">Annuler</button>
-        <button type="submit">Continuer</button>
-      </div>
-    </form>
-  </dialog>
-
   <script>
-    function allerAuContact() {
-      if (window.location.hash !== "#contact") return;
+    // Adresse du nouveau panneau d'administration Google Apps Script
+    const URL_ADMIN = "https://script.google.com/macros/s/AKfycbyNyMqqkpn7tGWexDR09uQK-zW08vsM3k7DhnxxDL8R4c4OZ4PV6vxQcIdVm0LvvX_s/exec";
 
-      document.querySelector("#contact").scrollIntoView({
-        behavior: "smooth",
-        block: "start"
+    // Adresse de l'ancien formulaire d'avis : conservée
+    const URL_FORMULAIRE = "https://script.google.com/macros/s/AKfycbylEJfYwDv8kcpRYax3mO4v79JIuRLv2FtClxSd2AV3r7VUZ7sLurRhrKJn_QzAUI-0eA/exec";
+
+    // Adresse de la base Google Sheets
+    const URL_BASE = URL_ADMIN;
+
+    function afficherCategories(categories) {
+      const conteneur = document.querySelector("#categories");
+      const compteur = document.querySelector("#category-count");
+
+      if (!Array.isArray(categories) || categories.length === 0) return;
+
+      const cartes = categories.map(categorie => {
+        const article = document.createElement("article");
+        article.className = "featured";
+
+        const emoji = document.createElement("p");
+        emoji.className = "eyebrow";
+        emoji.textContent = categorie.emoji || "✨";
+
+        const titre = document.createElement("h2");
+        titre.textContent = categorie.nom || "Sans titre";
+
+        const description = document.createElement("p");
+        description.className = "description";
+        description.textContent = categorie.description || "";
+
+        const groupe = document.createElement("div");
+        groupe.className = "button-group";
+
+        const lien = document.createElement("a");
+        lien.className = "button button-primary";
+        lien.textContent = "Découvrir →";
+
+        try {
+          const url = new URL(categorie.url);
+          if (url.protocol !== "https:") throw new Error("URL non sécurisée");
+          lien.href = url.href;
+          lien.rel = "noopener noreferrer";
+        } catch {
+          lien.href = "#";
+          lien.addEventListener("click", e => e.preventDefault());
+        }
+
+        groupe.append(lien);
+        article.append(emoji, titre, description, groupe);
+        return article;
       });
+
+      conteneur.replaceChildren(...cartes);
+      compteur.textContent = categories.length + (categories.length > 1 ? " projets" : " projet");
     }
 
-    window.addEventListener("pageshow", allerAuContact);
-    window.addEventListener("hashchange", allerAuContact);
+    // Chargement JSONP : permet de lire les données Google Apps Script
+    // sans problème de sécurité CORS.
+    function chargerCategories() {
+      const nomCallback = "bebouse42CategoriesCallback";
 
-    // MODE ADMINISTRATEUR
-    const CLE_MODE_ADMIN = "modeAdminActif";
+      window[nomCallback] = function(donnees) {
+        try {
+          afficherCategories(donnees.categories);
+        } catch (erreur) {
+          console.error("Erreur d'affichage des catégories :", erreur);
+        }
+        delete window[nomCallback];
+        script.remove();
+      };
 
-    const boutonAdmin = document.querySelector("#admin-toggle");
-    const lienCategorie = document.querySelector("#category-link");
-    const lienQuestions = document.querySelector("#questions-link");
-
-    const dialogueAdmin = document.querySelector("#admin-dialog");
-    const formulaireAdmin = document.querySelector("#admin-form");
-    const champMotDePasse = document.querySelector("#admin-password");
-    const erreurMotDePasse = document.querySelector("#admin-error");
-
-    const empreinteMotDePasse =
-      "e037796fe58257f528d57cffe4f2237d7325d6fd59c73fdd07edadf167bdfc4c";
-
-    function actualiserLienCategorie() {
-      const adminActif = localStorage.getItem(CLE_MODE_ADMIN) === "true";
-
-      lienCategorie.hidden = !adminActif;
-      lienQuestions.hidden = !adminActif;
+      const script = document.createElement("script");
+      script.src = URL_BASE + "?callback=" + nomCallback + "&t=" + Date.now();
+      script.onerror = () => {
+        console.error("Impossible de charger les catégories depuis Google Sheets.");
+        delete window[nomCallback];
+        script.remove();
+      };
+      document.head.appendChild(script);
     }
 
-    lienCategorie.addEventListener("click", () => {
-      window.open(
-        "https://github.com/bebouse42/bebouse42.github.io/blob/b1e050a8a75606d752123692c2b398da21d0b3c8/index.html",
-        "_blank",
-        "noopener,noreferrer"
-      );
+    chargerCategories();
 
-      window.open(
-        "https://chatgpt.com/c/6b1d4c83-92e8-83eb-8ded-982ad41b625f",
-        "_blank",
-        "noopener,noreferrer"
-      );
-    });
+    // Envoi du formulaire d'avis
+    const formulaireAvis = document.querySelector("#feedback-form");
+    const boutonEnvoi = document.querySelector("#feedback-submit");
+    const statutAvis = document.querySelector("#feedback-status");
 
-    lienQuestions.addEventListener("click", () => {
-      window.open(
-        "https://script.google.com/macros/s/AKfycbyosctuXJ8I5pypDo5z2a7MUSJu9hINZBmyG-w2LyG72cF5k8QzBSHkTPKDVj0_psngkg/exec?admin=1",
-        "_blank",
-        "noopener,noreferrer"
-      );
-    });
-
-    actualiserLienCategorie();
-
-    window.addEventListener("storage", (event) => {
-      if (event.key === CLE_MODE_ADMIN) {
-        actualiserLienCategorie();
-      }
-    });
-
-    if (localStorage.getItem(CLE_MODE_ADMIN) === "true") {
-      boutonAdmin.textContent = "Mode admin activé";
-      boutonAdmin.setAttribute("aria-pressed", "true");
+    function afficherStatutAvis(message, type) {
+      statutAvis.textContent = message;
+      statutAvis.className = "feedback-status " + type;
+      statutAvis.hidden = false;
     }
 
-    boutonAdmin.addEventListener("click", () => {
-      if (boutonAdmin.getAttribute("aria-pressed") === "true") {
-        localStorage.removeItem(CLE_MODE_ADMIN);
+    formulaireAvis.addEventListener("submit", async event => {
+      event.preventDefault();
+      if (!formulaireAvis.reportValidity()) return;
 
-        boutonAdmin.textContent = "Passer en mode admin";
-        boutonAdmin.setAttribute("aria-pressed", "false");
+      const donnees = {
+        type: document.querySelector("#feedback-type").value,
+        projet: document.querySelector("#feedback-project").value,
+        pseudo: document.querySelector("#feedback-pseudo").value.trim(),
+        email: document.querySelector("#feedback-email").value.trim(),
+        message: document.querySelector("#feedback-message").value.trim(),
+        website: document.querySelector("#feedback-website").value
+      };
 
-        actualiserLienCategorie();
+      if (!donnees.message) {
+        afficherStatutAvis("Écris un message avant de l'envoyer.", "error");
         return;
       }
 
-      dialogueAdmin.showModal();
-    });
-
-    document.querySelector("#admin-cancel").addEventListener("click", () => {
-      dialogueAdmin.close();
-    });
-
-    formulaireAdmin.addEventListener("submit", async (event) => {
-      event.preventDefault();
-      erreurMotDePasse.hidden = true;
+      boutonEnvoi.disabled = true;
+      boutonEnvoi.textContent = "Envoi en cours...";
+      statutAvis.hidden = true;
 
       try {
-        const empreinte = await crypto.subtle.digest(
-          "SHA-256",
-          new TextEncoder().encode(champMotDePasse.value)
-        );
+        await fetch(URL_FORMULAIRE, {
+          method: "POST",
+          mode: "no-cors",
+          headers: {"Content-Type": "text/plain;charset=utf-8"},
+          body: JSON.stringify(donnees)
+        });
 
-        const valeur = Array.from(
-          new Uint8Array(empreinte),
-          (octet) => octet.toString(16).padStart(2, "0")
-        ).join("");
-
-        if (valeur !== empreinteMotDePasse) {
-          erreurMotDePasse.hidden = false;
-          champMotDePasse.focus();
-          return;
-        }
-
-        localStorage.setItem(CLE_MODE_ADMIN, "true");
-
-        champMotDePasse.value = "";
-        dialogueAdmin.close();
-
-        boutonAdmin.textContent = "Mode admin activé";
-        boutonAdmin.setAttribute("aria-pressed", "true");
-
-        actualiserLienCategorie();
-
+        formulaireAvis.reset();
+        afficherStatutAvis("Ta demande d'envoi a été transmise. Vérifie que le message arrive bien dans la boîte e-mail.", "success");
       } catch (erreur) {
-        console.error("Échec de la vérification du mot de passe :", erreur);
-
-        erreurMotDePasse.textContent =
-          "Impossible d’activer le mode admin dans ce navigateur.";
-
-        erreurMotDePasse.hidden = false;
+        console.error(erreur);
+        afficherStatutAvis("Impossible de transmettre le message. Vérifie ta connexion et réessaie.", "error");
+      } finally {
+        boutonEnvoi.disabled = false;
+        boutonEnvoi.textContent = "Envoyer mon message →";
       }
     });
+
+    function allerAuContact() {
+      if (window.location.hash === "#contact") {
+        document.querySelector("#contact").scrollIntoView({behavior:"smooth",block:"start"});
+      }
+    }
+    window.addEventListener("pageshow", allerAuContact);
+    window.addEventListener("hashchange", allerAuContact);
   </script>
 </body>
 </html>
