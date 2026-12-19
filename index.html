@@ -1,3 +1,4 @@
+
 <!doctype html>
 <html lang="fr">
 <head>
@@ -511,13 +512,14 @@
 
         if (
           !donnees ||
-          !Array.isArray(donnees.categories) ||
-          donnees.categories.length === 0
+          !Array.isArray(donnees.categories)
         ) {
-          // La feuille est vide : on garde les catégories déjà présentes.
+          console.warn("Les catégories reçues de Google Sheets sont invalides.");
           return;
         }
 
+        // On ajoute les catégories de Google Sheets aux catégories originales.
+        // On ne vide surtout plus le conteneur existant.
         afficherCategories(donnees.categories);
       };
 
@@ -540,20 +542,29 @@
 
       if (!conteneur || !Array.isArray(categories)) return;
 
-      const categoriesValides = categories.filter((categorie) => {
-        return (
-          categorie &&
-          typeof categorie.nom === "string" &&
-          typeof categorie.url === "string" &&
-          categorie.url.trim() !== ""
-        );
-      });
+      // On récupère les noms des catégories déjà présentes sur la page.
+      const nomsExistants = new Set(
+        Array.from(conteneur.querySelectorAll(".featured h2"))
+          .map(titre => titre.textContent.trim().toLocaleLowerCase("fr"))
+      );
 
-      if (categoriesValides.length === 0) return;
+      categories.forEach((categorie) => {
+        if (
+          !categorie ||
+          typeof categorie.nom !== "string" ||
+          typeof categorie.url !== "string" ||
+          categorie.url.trim() === ""
+        ) {
+          return;
+        }
 
-      conteneur.replaceChildren();
+        const nom = categorie.nom.trim();
+        const nomNormalise = nom.toLocaleLowerCase("fr");
 
-      categoriesValides.forEach((categorie, index) => {
+        if (!nom || nomsExistants.has(nomNormalise)) {
+          return;
+        }
+
         let url;
 
         try {
@@ -574,7 +585,7 @@
         eyebrow.textContent = categorie.emoji || "✨";
 
         const titre = document.createElement("h2");
-        titre.textContent = categorie.nom;
+        titre.textContent = nom;
 
         const description = document.createElement("p");
         description.className = "description";
@@ -602,11 +613,17 @@
         article.appendChild(groupe);
 
         conteneur.appendChild(article);
+
+        // Empêche aussi les doublons dans la réponse Google Sheets elle-même.
+        nomsExistants.add(nomNormalise);
       });
 
+      // Le compteur correspond au nombre réel de cartes affichées.
+      const nombreProjets = conteneur.querySelectorAll(".featured").length;
+
       compteur.textContent =
-        categoriesValides.length +
-        (categoriesValides.length > 1 ? " projets" : " projet");
+        nombreProjets +
+        (nombreProjets > 1 ? " projets" : " projet");
     }
 
     // MODE ADMINISTRATEUR
