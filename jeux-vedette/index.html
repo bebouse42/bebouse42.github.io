@@ -1,3 +1,4 @@
+
 <!doctype html>
 <html lang="fr">
 <head>
@@ -366,6 +367,10 @@
       playstation: "PlayStation"
     };
 
+    // Adresse de notre application Google Apps Script
+    const URL_API_JEUX =
+      "https://script.google.com/macros/s/AKfycbyNyMqqkpn7tGWexDR09uQK-zW08vsM3k7DhnxxDL8R4c4OZ4PV6vxQcIdVm0LvvX_s/exec";
+
     function actualiserLienAdmin() {
       lienAdmin.hidden =
         localStorage.getItem("modeAdminActif") !== "true";
@@ -522,92 +527,221 @@
       }
     });
 
-    // Charger les jeux depuis jeux.json
+    // Charger les jeux enregistrés dans jeux.json
 
-    async function chargerJeux() {
+    async function chargerJeuxJSON() {
       const reponse = await fetch("./jeux.json", {
         cache: "no-store"
       });
 
       if (!reponse.ok) {
-        throw new Error("Impossible de charger la liste des jeux.");
+        throw new Error("Impossible de charger jeux.json.");
       }
 
       const donnees = await reponse.json();
 
       if (!Array.isArray(donnees.jeux)) {
-        throw new Error("Le fichier des jeux ne contient pas une liste valide.");
+        throw new Error("Le fichier jeux.json ne contient pas une liste valide.");
       }
 
-      if (donnees.jeux.length === 0) {
+      return donnees.jeux;
+    }
+
+    // Charger les jeux enregistrés dans Google Sheets
+
+    function chargerJeuxGoogleSheets() {
+      return new Promise((resolve, reject) => {
+        const nomCallback =
+          "recevoirJeuxGoogleSheets_" +
+          Date.now() +
+          "_" +
+          Math.random().toString(36).slice(2);
+
+        const script = document.createElement("script");
+
+        const delai = setTimeout(() => {
+          nettoyer();
+          reject(new Error("Délai dépassé pour Google Sheets."));
+        }, 12000);
+
+        function nettoyer() {
+          clearTimeout(delai);
+          delete window[nomCallback];
+          script.remove();
+        }
+
+        window[nomCallback] = (donnees) => {
+          nettoyer();
+
+          if (!donnees || !Array.isArray(donnees.jeux)) {
+            reject(new Error("Les données Google Sheets sont invalides."));
+            return;
+          }
+
+          resolve(donnees.jeux);
+        };
+
+        script.onerror = () => {
+          nettoyer();
+          reject(new Error("Impossible de contacter Google Sheets."));
+        };
+
+        script.src =
+          URL_API_JEUX +
+          "?callback=" +
+          encodeURIComponent(nomCallback) +
+          "&_=" +
+          Date.now();
+
+        document.head.appendChild(script);
+      });
+    }
+
+    // Fusionner les deux listes sans afficher deux fois le même jeu
+
+    function fusionnerJeux(jeuxGitHub, jeuxGoogle) {
+      const jeuxFusionnes = new Map();
+
+      function ajouterJeu(jeu, source) {
+        if (!jeu || typeof jeu !== "object" || !jeu.titre) {
+          return;
+        }
+
+        const identifiant = jeu.id
+          ? "id:" + String(jeu.id).trim()
+          : "titre:" + String(jeu.titre).trim().toLowerCase();
+
+        if (source === "google" && jeuxFusionnes.has(identifiant)) {
+          jeuxFusionnes.set(identifiant, {
+            ...jeuxFusionnes.get(identifiant),
+            ...jeu
+          });
+        } else if (!jeuxFusionnes.has(identifiant)) {
+          jeuxFusionnes.set(identifiant, jeu);
+        }
+      }
+
+      jeuxGitHub.forEach((jeu) => ajouterJeu(jeu, "github"));
+      jeuxGoogle.forEach((jeu) => ajouterJeu(jeu, "google"));
+
+      return Array.from(jeuxFusionnes.values());
+    }
+
+    // Créer les cartes des jeux
+
+    function creerCarteJeu(jeu) {
+      if (!jeu.titre) {
+        throw new Error("Un jeu ne contient pas de titre.");
+      }
+
+      let url;
+
+      if (jeu.url) {
+        url = new URL(jeu.url);
+
+        if (url.protocol !== "https:") {
+          throw new Error("Les liens des jeux doivent utiliser HTTPS.");
+        }
+      }
+
+      const carte = document.createElement("article");
+      carte.className = "game";
+
+      if (jeu.image) {
+        const image = document.createElement("img");
+        image.className = "game-image";
+        image.src = jeu.image;
+        image.alt = jeu.alt || `Illustration de ${jeu.titre}`;
+        image.loading = "lazy";
+
+        image.addEventListener("click", () => {
+          ouvrirFenetre(jeu);
+        });
+
+        carte.append(image);
+      }
+
+      const titre = document.createElement("h2");
+      titre.textContent = jeu.titre;
+      carte.append(titre);
+
+      if (jeu.description) {
+        const description = document.createElement("p");
+        description.textContent = jeu.description;
+
+        description.addEventListener("click", () => {
+          ouvrirFenetre(jeu);
+        });
+
+        carte.append(description);
+      }
+
+      if (url) {
+        const lien = document.createElement("a");
+        lien.href = url.href;
+        lien.target = "_blank";
+        lien.rel = "noopener noreferrer";
+        lien.textContent = "Jouer";
+        carte.append(lien);
+      }
+
+      return carte;
+    }
+
+    // Charger les jeux depuis les deux sources
+
+    async function chargerJeux() {
+      const resultats = await Promise.allSettled([
+        chargerJeuxJSON(),
+        chargerJeuxGoogleSheets()
+      ]);
+
+      const jeuxGitHub =
+        resultats[0].status === "fulfilled"
+          ? resultats[0].value
+          : [];
+
+      const jeuxGoogle =
+        resultats[1].status === "fulfilled"
+          ? resultats[1].value
+          : [];
+
+      if (
+        resultats[0].status === "rejected" &&
+        resultats[1].status === "rejected"
+      ) {
+        throw new Error("Aucune source de jeux n'est disponible.");
+      }
+
+      if (resultats[0].status === "rejected") {
+        console.warn(
+          "Chargement de jeux.json impossible :",
+          resultats[0].reason
+        );
+      }
+
+      if (resultats[1].status === "rejected") {
+        console.warn(
+          "Chargement Google Sheets impossible :",
+          resultats[1].reason
+        );
+      }
+
+      const jeux = fusionnerJeux(jeuxGitHub, jeuxGoogle);
+
+      if (jeux.length === 0) {
         afficherMessage("Aucun jeu pour le moment.");
         return;
       }
 
-      const cartes = donnees.jeux.map((jeu) => {
-        if (!jeu.titre) {
-          throw new Error("Un jeu ne contient pas de titre.");
-        }
-
-        let url;
-
-        if (jeu.url) {
-          url = new URL(jeu.url);
-
-          if (url.protocol !== "https:") {
-            throw new Error("Les liens des jeux doivent utiliser HTTPS.");
-          }
-        }
-
-        const carte = document.createElement("article");
-        carte.className = "game";
-
-        if (jeu.image) {
-          const image = document.createElement("img");
-          image.className = "game-image";
-          image.src = jeu.image;
-          image.alt = jeu.alt || `Illustration de ${jeu.titre}`;
-          image.loading = "lazy";
-
-          image.addEventListener("click", () => {
-            ouvrirFenetre(jeu);
-          });
-
-          carte.append(image);
-        }
-
-        const titre = document.createElement("h2");
-        titre.textContent = jeu.titre;
-        carte.append(titre);
-
-        if (jeu.description) {
-          const description = document.createElement("p");
-          description.textContent = jeu.description;
-
-          description.addEventListener("click", () => {
-            ouvrirFenetre(jeu);
-          });
-
-          carte.append(description);
-        }
-
-        if (url) {
-          const lien = document.createElement("a");
-          lien.href = url.href;
-          lien.target = "_blank";
-          lien.rel = "noopener noreferrer";
-          lien.textContent = "Jouer";
-          carte.append(lien);
-        }
-
-        return carte;
-      });
+      const cartes = jeux.map(creerCarteJeu);
 
       liste.replaceChildren(...cartes);
     }
 
     chargerJeux().catch((erreur) => {
       console.error("Échec du chargement des jeux :", erreur);
+
       afficherMessage(
         "Les jeux n’ont pas pu être chargés. Réessaie plus tard."
       );
