@@ -70,6 +70,7 @@
       background: linear-gradient(145deg, rgb(25 19 38 / 95%), var(--surface));
       box-shadow: 0 24px 70px rgb(0 0 0 / 24%);
       transition: transform 220ms ease, border-color 220ms ease, box-shadow 220ms ease;
+      position: relative;
     }
 
     .featured:hover {
@@ -106,6 +107,106 @@
       min-height: 40px;
       padding: 0 12px;
       font-size: 0.82rem;
+    }
+
+    /* STATUTS DES PROJETS */
+
+    .project-tools {
+      display: none;
+      width: 100%;
+      justify-content: flex-end;
+      margin: 0 0 14px;
+    }
+
+    body.mode-admin .project-tools {
+      display: flex;
+    }
+
+    .project-status-select {
+      max-width: 100%;
+      min-height: 36px;
+      padding: 6px 10px;
+      border: 1px solid var(--line-strong);
+      border-radius: 10px;
+      background: var(--background);
+      color: var(--text);
+      font: inherit;
+      font-size: 0.82rem;
+    }
+
+    .project-status-row {
+      display: flex;
+      justify-content: flex-end;
+      align-items: center;
+      width: 100%;
+      margin-top: 18px;
+    }
+
+    .project-status {
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      padding: 7px 11px;
+      border: 1px solid var(--line-strong);
+      border-radius: 999px;
+      background: rgb(255 255 255 / 4%);
+      color: var(--muted);
+      font-size: 0.78rem;
+      font-weight: 750;
+    }
+
+    .project-status::before {
+      content: "";
+      width: 7px;
+      height: 7px;
+      border-radius: 50%;
+      background: currentColor;
+    }
+
+    .project-status[data-status="Disponible"] {
+      color: #86efac;
+      border-color: rgb(34 197 94 / 30%);
+      background: rgb(34 197 94 / 9%);
+    }
+
+    .project-status[data-status="En développement"] {
+      color: #fcd34d;
+      border-color: rgb(234 179 8 / 30%);
+      background: rgb(234 179 8 / 9%);
+    }
+
+    .project-status[data-status="Bientôt disponible"] {
+      color: #c4b5fd;
+      border-color: rgb(167 139 250 / 30%);
+      background: rgb(167 139 250 / 9%);
+    }
+
+    .project-status[data-status="Indisponible"] {
+      color: #fca5a5;
+      border-color: rgb(239 68 68 / 30%);
+      background: rgb(239 68 68 / 9%);
+    }
+
+    .project-status-message {
+      width: 100%;
+      margin: 10px 0 0;
+      color: var(--muted);
+      font-size: 0.82rem;
+      line-height: 1.5;
+    }
+
+    .project-status-message:empty {
+      display: none;
+    }
+
+    .featured.project-disabled .button-group a {
+      opacity: 0.48;
+      cursor: not-allowed;
+      pointer-events: none;
+    }
+
+    .featured.project-disabled {
+      border-color: rgb(239 68 68 / 22%);
     }
 
     .contact-section {
@@ -276,6 +377,7 @@
     }
 
     .admin-dialog input {
+      box-sizing: border-box;
       width: 100%;
       min-height: 46px;
       padding: 0 12px;
@@ -382,7 +484,9 @@
       </h2>
 
       <div class="categories" id="categories-list">
-        <article class="featured" aria-labelledby="featured-title">
+
+        <article class="featured" data-projet-id="site-jeux" aria-labelledby="featured-title">
+          <div class="project-tools"></div>
           <p class="eyebrow">🎮 Jeux</p>
           <h2 id="featured-title">Jeux en vedette</h2>
           <p class="description">
@@ -393,9 +497,14 @@
               Explorer les jeux <span aria-hidden="true">→</span>
             </a>
           </div>
+          <div class="project-status-row">
+            <span class="project-status" data-status="Disponible">Disponible</span>
+          </div>
+          <p class="project-status-message" aria-live="polite"></p>
         </article>
 
-        <article class="featured" aria-labelledby="ai-category-title">
+        <article class="featured" data-projet-id="site-ih" aria-labelledby="ai-category-title">
+          <div class="project-tools"></div>
           <p class="eyebrow">🤖 Assistant</p>
           <h2 id="ai-category-title">IH (Intéligence Humaine)</h2>
           <p class="description">
@@ -406,9 +515,14 @@
               Découvrir IH (Intéligence Humaine) <span aria-hidden="true">→</span>
             </a>
           </div>
+          <div class="project-status-row">
+            <span class="project-status" data-status="Disponible">Disponible</span>
+          </div>
+          <p class="project-status-message" aria-live="polite"></p>
         </article>
 
-        <article class="featured" aria-labelledby="modelisateur-title">
+        <article class="featured" data-projet-id="site-3d" aria-labelledby="modelisateur-title">
+          <div class="project-tools"></div>
           <p class="eyebrow">🌍 Création 3D</p>
           <h2 id="modelisateur-title">Modélisateur 3D</h2>
           <p class="description">
@@ -420,7 +534,12 @@
               Créer en 3D <span aria-hidden="true">→</span>
             </a>
           </div>
+          <div class="project-status-row">
+            <span class="project-status" data-status="Disponible">Disponible</span>
+          </div>
+          <p class="project-status-message" aria-live="polite"></p>
         </article>
+
       </div>
     </section>
 
@@ -454,6 +573,7 @@
     </section>
   </main>
 
+  <!-- CONNEXION AU MODE ADMIN -->
   <dialog class="admin-dialog" id="admin-dialog" aria-labelledby="admin-title">
     <form id="admin-form">
       <h2 id="admin-title">Mode administrateur</h2>
@@ -469,6 +589,24 @@
       <div class="admin-actions">
         <button class="admin-cancel" id="admin-cancel" type="button">Annuler</button>
         <button type="submit">Continuer</button>
+      </div>
+    </form>
+  </dialog>
+
+  <!-- CONFIRMATION DU MOT DE PASSE POUR MODIFIER UN STATUT -->
+  <dialog class="admin-dialog" id="status-dialog" aria-labelledby="status-dialog-title">
+    <form id="status-form">
+      <h2 id="status-dialog-title">Modifier le statut</h2>
+      <p id="status-dialog-description">Confirme ton mot de passe administrateur pour enregistrer ce changement.</p>
+
+      <label for="status-password">Mot de passe administrateur</label>
+      <input id="status-password" type="password" autocomplete="current-password" required>
+
+      <p class="admin-error" id="status-error" role="alert" hidden></p>
+
+      <div class="admin-actions">
+        <button class="admin-cancel" id="status-cancel" type="button">Annuler</button>
+        <button id="status-confirm" type="submit">Enregistrer</button>
       </div>
     </form>
   </dialog>
@@ -492,8 +630,25 @@
 
     const URL_ADMIN_CATEGORIES = URL_ADMIN + "?admin=1";
 
-    // CHARGEMENT DES CATÉGORIES DEPUIS GOOGLE SHEETS
-    function chargerCategories() {
+    const STATUTS_AUTORISES = [
+      "Disponible",
+      "En développement",
+      "Bientôt disponible",
+      "Indisponible"
+    ];
+
+    const STATUTS_PAR_DEFAUT = "Disponible";
+
+    let donneesPubliques = {
+      categories: [],
+      jeux: [],
+      statutsProjets: {}
+    };
+
+    let modificationStatutEnCours = null;
+
+    // CHARGEMENT DES DONNÉES DEPUIS GOOGLE SHEETS
+    function chargerCategories(callbackApresChargement) {
       const callbackName =
         "recevoirCategories_" + Date.now() + "_" +
         Math.random().toString(36).slice(2);
@@ -510,22 +665,35 @@
       window[callbackName] = function(donnees) {
         nettoyer();
 
-        if (
-          !donnees ||
-          !Array.isArray(donnees.categories)
-        ) {
-          console.warn("Les catégories reçues de Google Sheets sont invalides.");
+        if (!donnees || !Array.isArray(donnees.categories)) {
+          console.warn("Les données reçues de Google Sheets sont invalides.");
+          if (typeof callbackApresChargement === "function") {
+            callbackApresChargement(false);
+          }
           return;
         }
 
-        // On ajoute les catégories de Google Sheets aux catégories originales.
-        // On ne vide surtout plus le conteneur existant.
+        donneesPubliques = {
+          categories: donnees.categories || [],
+          jeux: donnees.jeux || [],
+          statutsProjets: donnees.statutsProjets || {}
+        };
+
         afficherCategories(donnees.categories);
+        appliquerStatuts();
+
+        if (typeof callbackApresChargement === "function") {
+          callbackApresChargement(true);
+        }
       };
 
       script.onerror = function() {
         if (!termine) nettoyer();
-        console.warn("Impossible de charger les catégories Google Sheets.");
+        console.warn("Impossible de charger les données Google Sheets.");
+
+        if (typeof callbackApresChargement === "function") {
+          callbackApresChargement(false);
+        }
       };
 
       script.src =
@@ -536,13 +704,13 @@
       document.head.appendChild(script);
     }
 
+    // AJOUT DES CATÉGORIES CRÉÉES DANS LE PANNEAU ADMIN
     function afficherCategories(categories) {
       const conteneur = document.querySelector("#categories-list");
       const compteur = document.querySelector("#projects-count");
 
       if (!conteneur || !Array.isArray(categories)) return;
 
-      // On récupère les noms des catégories déjà présentes sur la page.
       const nomsExistants = new Set(
         Array.from(conteneur.querySelectorAll(".featured h2"))
           .map(titre => titre.textContent.trim().toLocaleLowerCase("fr"))
@@ -551,9 +719,7 @@
       categories.forEach((categorie) => {
         if (
           !categorie ||
-          typeof categorie.nom !== "string" ||
-          typeof categorie.url !== "string" ||
-          categorie.url.trim() === ""
+          typeof categorie.nom !== "string"
         ) {
           return;
         }
@@ -565,20 +731,29 @@
           return;
         }
 
-        let url;
+        let urlValide = "";
 
-        try {
-          url = new URL(categorie.url);
+        if (typeof categorie.url === "string" && categorie.url.trim()) {
+          try {
+            const url = new URL(categorie.url);
 
-          if (url.protocol !== "https:" && url.protocol !== "http:") {
-            return;
+            if (url.protocol === "https:" || url.protocol === "http:") {
+              urlValide = url.href;
+            }
+          } catch (erreur) {
+            console.warn("URL ignorée pour la catégorie :", nom);
           }
-        } catch (erreur) {
-          return;
         }
 
         const article = document.createElement("article");
         article.className = "featured";
+
+        if (categorie.id) {
+          article.dataset.projetId = String(categorie.id);
+        }
+
+        const outils = document.createElement("div");
+        outils.className = "project-tools";
 
         const eyebrow = document.createElement("p");
         eyebrow.className = "eyebrow";
@@ -597,8 +772,15 @@
 
         const lien = document.createElement("a");
         lien.className = "button button-primary";
-        lien.href = url.href;
         lien.textContent = "Découvrir ";
+
+        if (urlValide) {
+          lien.href = urlValide;
+        } else {
+          lien.href = "#";
+          lien.setAttribute("aria-disabled", "true");
+          lien.dataset.urlManquante = "true";
+        }
 
         const fleche = document.createElement("span");
         fleche.setAttribute("aria-hidden", "true");
@@ -607,24 +789,348 @@
         lien.appendChild(fleche);
         groupe.appendChild(lien);
 
+        const ligneStatut = document.createElement("div");
+        ligneStatut.className = "project-status-row";
+
+        const badgeStatut = document.createElement("span");
+        badgeStatut.className = "project-status";
+        badgeStatut.dataset.status = STATUTS_PAR_DEFAUT;
+        badgeStatut.textContent = STATUTS_PAR_DEFAUT;
+
+        ligneStatut.appendChild(badgeStatut);
+
+        const messageStatut = document.createElement("p");
+        messageStatut.className = "project-status-message";
+        messageStatut.setAttribute("aria-live", "polite");
+
+        article.appendChild(outils);
         article.appendChild(eyebrow);
         article.appendChild(titre);
         article.appendChild(description);
         article.appendChild(groupe);
+        article.appendChild(ligneStatut);
+        article.appendChild(messageStatut);
 
         conteneur.appendChild(article);
-
-        // Empêche aussi les doublons dans la réponse Google Sheets elle-même.
         nomsExistants.add(nomNormalise);
       });
 
-      // Le compteur correspond au nombre réel de cartes affichées.
       const nombreProjets = conteneur.querySelectorAll(".featured").length;
 
       compteur.textContent =
         nombreProjets +
         (nombreProjets > 1 ? " projets" : " projet");
     }
+
+    // RÉCUPÉRER LE STATUT D'UN PROJET
+    function obtenirStatut(projetId) {
+      if (!projetId) return STATUTS_PAR_DEFAUT;
+
+      // Les trois projets fixes utilisent statutsProjets.
+      const statutFixe = donneesPubliques.statutsProjets &&
+        donneesPubliques.statutsProjets[projetId];
+
+      if (statutFixe) {
+        return statutFixe;
+      }
+
+      // Les catégories personnalisées stockent leur statut dans leur objet.
+      const categorie = donneesPubliques.categories.find(
+        element => String(element.id) === String(projetId)
+      );
+
+      if (categorie && STATUTS_AUTORISES.includes(categorie.statut)) {
+        return categorie.statut;
+      }
+
+      return STATUTS_PAR_DEFAUT;
+    }
+
+    // APPLIQUER LES STATUTS SUR TOUTES LES CARTES
+    function appliquerStatuts() {
+      document.querySelectorAll(".featured").forEach((article) => {
+        const projetId = article.dataset.projetId;
+        if (!projetId) return;
+
+        const statut = obtenirStatut(projetId);
+        const badge = article.querySelector(".project-status");
+        const lien = article.querySelector(".button-group a");
+        const message = article.querySelector(".project-status-message");
+
+        if (badge) {
+          badge.textContent = statut;
+          badge.dataset.status = statut;
+        }
+
+        const urlManquante = lien && lien.dataset.urlManquante === "true";
+        const disponible = statut === "Disponible" && !urlManquante;
+
+        article.classList.toggle("project-disabled", !disponible);
+
+        if (lien) {
+          if (!disponible) {
+            lien.setAttribute("aria-disabled", "true");
+            lien.dataset.statutBloque = "true";
+            lien.setAttribute("tabindex", "-1");
+          } else {
+            lien.removeAttribute("aria-disabled");
+            delete lien.dataset.statutBloque;
+            lien.removeAttribute("tabindex");
+          }
+        }
+
+        if (message) {
+          if (statut === "En développement") {
+            message.textContent = "Ce projet est actuellement en développement.";
+          } else if (statut === "Bientôt disponible") {
+            message.textContent = "Ce projet sera disponible prochainement.";
+          } else if (statut === "Indisponible") {
+            message.textContent = "Ce projet n'est pas disponible pour le moment.";
+          } else if (urlManquante) {
+            message.textContent = "Aucun lien n'a encore été ajouté à ce projet.";
+          } else {
+            message.textContent = "";
+          }
+        }
+
+        actualiserSelecteurStatut(article, statut);
+      });
+    }
+
+    // CRÉER LE MENU DE MODIFICATION POUR LE MODE ADMIN
+    function actualiserSelecteurStatut(article, statut) {
+      const outils = article.querySelector(".project-tools");
+      const projetId = article.dataset.projetId;
+
+      if (!outils || !projetId) return;
+
+      if (document.body.classList.contains("mode-admin")) {
+        let select = outils.querySelector("select");
+
+        if (!select) {
+          select = document.createElement("select");
+          select.className = "project-status-select";
+          select.setAttribute("aria-label", "Modifier le statut du projet");
+
+          STATUTS_AUTORISES.forEach((nomStatut) => {
+            const option = document.createElement("option");
+            option.value = nomStatut;
+            option.textContent = nomStatut;
+            select.appendChild(option);
+          });
+
+          select.addEventListener("change", () => {
+            demanderConfirmationStatut(article, select);
+          });
+
+          outils.appendChild(select);
+        }
+
+        select.value = statut;
+      } else {
+        outils.innerHTML = "";
+      }
+    }
+
+    // DEMANDER LE MOT DE PASSE AVANT DE MODIFIER UN STATUT
+    const dialogueStatut = document.querySelector("#status-dialog");
+    const formulaireStatut = document.querySelector("#status-form");
+    const champMotDePasseStatut = document.querySelector("#status-password");
+    const erreurStatut = document.querySelector("#status-error");
+    const descriptionDialogueStatut = document.querySelector("#status-dialog-description");
+    const boutonConfirmationStatut = document.querySelector("#status-confirm");
+
+    function demanderConfirmationStatut(article, select) {
+      const ancienStatut = obtenirStatut(article.dataset.projetId);
+      const nouveauStatut = select.value;
+
+      if (!STATUTS_AUTORISES.includes(nouveauStatut)) {
+        select.value = ancienStatut;
+        return;
+      }
+
+      if (nouveauStatut === ancienStatut) return;
+
+      modificationStatutEnCours = {
+        article,
+        select,
+        id: article.dataset.projetId,
+        ancienStatut,
+        nouveauStatut
+      };
+
+      descriptionDialogueStatut.textContent =
+        "Tu souhaites passer ce projet au statut « " +
+        nouveauStatut +
+        " ». Confirme ton mot de passe administrateur pour enregistrer ce changement.";
+
+      champMotDePasseStatut.value = "";
+      erreurStatut.hidden = true;
+      dialogueStatut.showModal();
+      champMotDePasseStatut.focus();
+    }
+
+    document.querySelector("#status-cancel").addEventListener("click", () => {
+      annulerModificationStatut();
+    });
+
+    function annulerModificationStatut() {
+      if (modificationStatutEnCours) {
+        modificationStatutEnCours.select.value =
+          modificationStatutEnCours.ancienStatut;
+      }
+
+      modificationStatutEnCours = null;
+      champMotDePasseStatut.value = "";
+      dialogueStatut.close();
+    }
+
+    // ENVOYER LA MODIFICATION À GOOGLE APPS SCRIPT EN POST
+    function envoyerModificationStatut(motDePasse, id, statut) {
+      return new Promise((resolve, reject) => {
+        const nomIframe = "statut_resultat_" + Date.now();
+
+        let iframe = document.createElement("iframe");
+        iframe.name = nomIframe;
+        iframe.style.display = "none";
+        iframe.setAttribute("title", "Enregistrement du statut");
+        document.body.appendChild(iframe);
+
+        const formulaire = document.createElement("form");
+        formulaire.method = "POST";
+        formulaire.action = URL_ADMIN;
+        formulaire.target = nomIframe;
+        formulaire.style.display = "none";
+
+        const champs = {
+          action: "changerStatut",
+          motDePasse: motDePasse,
+          id: id,
+          statut: statut
+        };
+
+        Object.entries(champs).forEach(([nom, valeur]) => {
+          const champ = document.createElement("input");
+          champ.type = "hidden";
+          champ.name = nom;
+          champ.value = valeur;
+          formulaire.appendChild(champ);
+        });
+
+        document.body.appendChild(formulaire);
+
+        let termine = false;
+
+        function nettoyer() {
+          if (termine) return;
+          termine = true;
+          formulaire.remove();
+          iframe.remove();
+        }
+
+        // L'iframe ne permet pas de lire la réponse Apps Script.
+        // On vérifie donc le résultat en relisant les données publiques.
+        formulaire.submit();
+
+        let tentatives = 0;
+        const maximumTentatives = 8;
+
+        function verifierEnregistrement() {
+          tentatives++;
+
+          chargerCategories((succes) => {
+            if (!succes) {
+              if (tentatives < maximumTentatives) {
+                setTimeout(verifierEnregistrement, 1200);
+              } else {
+                nettoyer();
+                reject(new Error("Impossible de vérifier l'enregistrement."));
+              }
+              return;
+            }
+
+            const statutEnregistre = obtenirStatut(id);
+
+            if (statutEnregistre === statut) {
+              nettoyer();
+              resolve(true);
+              return;
+            }
+
+            if (tentatives < maximumTentatives) {
+              setTimeout(verifierEnregistrement, 1200);
+            } else {
+              nettoyer();
+              reject(new Error(
+                "Le nouveau statut n'a pas été retrouvé. Vérifie le code Apps Script et le mot de passe."
+              ));
+            }
+          });
+        }
+
+        setTimeout(verifierEnregistrement, 1200);
+      });
+    }
+
+    formulaireStatut.addEventListener("submit", async (event) => {
+      event.preventDefault();
+      erreurStatut.hidden = true;
+
+      if (!modificationStatutEnCours) return;
+
+      const motDePasse = champMotDePasseStatut.value;
+
+      if (!motDePasse) {
+        erreurStatut.textContent = "Saisis ton mot de passe.";
+        erreurStatut.hidden = false;
+        return;
+      }
+
+      boutonConfirmationStatut.disabled = true;
+      boutonConfirmationStatut.textContent = "Enregistrement…";
+
+      try {
+        await envoyerModificationStatut(
+          motDePasse,
+          modificationStatutEnCours.id,
+          modificationStatutEnCours.nouveauStatut
+        );
+
+        champMotDePasseStatut.value = "";
+        dialogueStatut.close();
+        modificationStatutEnCours = null;
+
+      } catch (erreur) {
+        console.error("Erreur lors de la modification du statut :", erreur);
+
+        erreurStatut.textContent =
+          "L'enregistrement n'a pas pu être confirmé. Vérifie le mot de passe et le code Apps Script.";
+
+        erreurStatut.hidden = false;
+
+        if (modificationStatutEnCours) {
+          modificationStatutEnCours.select.value =
+            modificationStatutEnCours.ancienStatut;
+        }
+
+        modificationStatutEnCours = null;
+
+        // On recharge les données pour afficher le statut réellement enregistré.
+        chargerCategories();
+      } finally {
+        boutonConfirmationStatut.disabled = false;
+        boutonConfirmationStatut.textContent = "Enregistrer";
+      }
+    });
+
+    // EMPÊCHER L'OUVERTURE DES PROJETS NON DISPONIBLES
+    document.querySelector("#categories-list").addEventListener("click", (event) => {
+      const lien = event.target.closest("a[data-statut-bloque], a[data-url-manquante]");
+
+      if (!lien) return;
+
+      event.preventDefault();
+    });
 
     // MODE ADMINISTRATEUR
     const CLE_MODE_ADMIN = "modeAdminActif";
@@ -641,11 +1147,21 @@
     const empreinteMotDePasse =
       "e037796fe58257f528d57cffe4f2237d7325d6fd59c73fdd07edadf167bdfc4c";
 
-    function actualiserLienCategorie() {
+    function actualiserModeAdmin() {
       const adminActif = localStorage.getItem(CLE_MODE_ADMIN) === "true";
+
+      document.body.classList.toggle("mode-admin", adminActif);
 
       lienCategorie.hidden = !adminActif;
       lienQuestions.hidden = !adminActif;
+
+      boutonAdmin.textContent = adminActif
+        ? "Mode admin activé"
+        : "Passer en mode admin";
+
+      boutonAdmin.setAttribute("aria-pressed", String(adminActif));
+
+      appliquerStatuts();
     }
 
     // OUVRIR LE PANNEAU GOOGLE SHEETS POUR GÉRER LES CATÉGORIES
@@ -666,31 +1182,23 @@
       );
     });
 
-    actualiserLienCategorie();
+    actualiserModeAdmin();
 
     window.addEventListener("storage", (event) => {
       if (event.key === CLE_MODE_ADMIN) {
-        actualiserLienCategorie();
+        actualiserModeAdmin();
       }
     });
-
-    if (localStorage.getItem(CLE_MODE_ADMIN) === "true") {
-      boutonAdmin.textContent = "Mode admin activé";
-      boutonAdmin.setAttribute("aria-pressed", "true");
-    }
 
     boutonAdmin.addEventListener("click", () => {
       if (boutonAdmin.getAttribute("aria-pressed") === "true") {
         localStorage.removeItem(CLE_MODE_ADMIN);
-
-        boutonAdmin.textContent = "Passer en mode admin";
-        boutonAdmin.setAttribute("aria-pressed", "false");
-
-        actualiserLienCategorie();
+        actualiserModeAdmin();
         return;
       }
 
       dialogueAdmin.showModal();
+      champMotDePasse.focus();
     });
 
     document.querySelector("#admin-cancel").addEventListener("click", () => {
@@ -723,10 +1231,7 @@
         champMotDePasse.value = "";
         dialogueAdmin.close();
 
-        boutonAdmin.textContent = "Mode admin activé";
-        boutonAdmin.setAttribute("aria-pressed", "true");
-
-        actualiserLienCategorie();
+        actualiserModeAdmin();
 
       } catch (erreur) {
         console.error("Échec de la vérification du mot de passe :", erreur);
@@ -738,7 +1243,7 @@
       }
     });
 
-    // LANCER LE CHARGEMENT DES CATÉGORIES
+    // CHARGEMENT INITIAL
     chargerCategories();
   </script>
 </body>
