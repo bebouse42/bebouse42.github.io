@@ -209,6 +209,110 @@
       border-color: rgb(239 68 68 / 22%);
     }
 
+    /* JOURNAL DES MISES À JOUR */
+
+    .updates-section {
+      padding: 0 0 88px;
+      scroll-margin-top: 88px;
+    }
+
+    .updates-intro {
+      margin: -8px 0 24px;
+      color: var(--muted);
+      line-height: 1.6;
+    }
+
+    .updates-list {
+      display: grid;
+      gap: 16px;
+    }
+
+    .update-card {
+      padding: clamp(20px, 3vw, 28px);
+      border: 1px solid var(--line);
+      border-radius: 18px;
+      background: linear-gradient(145deg, rgb(25 19 38 / 95%), var(--surface));
+      box-shadow: 0 18px 50px rgb(0 0 0 / 18%);
+    }
+
+    .update-top {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      margin-bottom: 12px;
+    }
+
+    .update-date {
+      color: var(--faint);
+      font-size: 0.84rem;
+      font-weight: 650;
+    }
+
+    .update-type {
+      display: inline-flex;
+      align-items: center;
+      padding: 6px 10px;
+      border: 1px solid var(--line-strong);
+      border-radius: 999px;
+      background: rgb(255 255 255 / 4%);
+      color: var(--muted);
+      font-size: 0.76rem;
+      font-weight: 750;
+    }
+
+    .update-type[data-type="Nouveauté"] {
+      color: #c4b5fd;
+      border-color: rgb(167 139 250 / 30%);
+      background: rgb(167 139 250 / 9%);
+    }
+
+    .update-type[data-type="Amélioration"] {
+      color: #86efac;
+      border-color: rgb(34 197 94 / 30%);
+      background: rgb(34 197 94 / 9%);
+    }
+
+    .update-type[data-type="Correction"] {
+      color: #fcd34d;
+      border-color: rgb(234 179 8 / 30%);
+      background: rgb(234 179 8 / 9%);
+    }
+
+    .update-type[data-type="Information"] {
+      color: #93c5fd;
+      border-color: rgb(59 130 246 / 30%);
+      background: rgb(59 130 246 / 9%);
+    }
+
+    .update-card h3 {
+      margin: 0 0 10px;
+      font-size: clamp(1.15rem, 3vw, 1.4rem);
+      letter-spacing: -0.025em;
+    }
+
+    .update-description {
+      margin: 0;
+      color: var(--muted);
+      line-height: 1.7;
+      white-space: pre-wrap;
+      overflow-wrap: anywhere;
+    }
+
+    .updates-empty {
+      padding: 24px;
+      border: 1px dashed var(--line-strong);
+      border-radius: 16px;
+      color: var(--muted);
+      text-align: center;
+      line-height: 1.6;
+    }
+
+    .updates-empty[hidden] {
+      display: none;
+    }
+
     .contact-section {
       scroll-margin-top: 88px;
       padding: 0 0 72px;
@@ -516,6 +620,10 @@
       .feedback-field.full {
         grid-column: auto;
       }
+
+      .updates-section {
+        padding-bottom: 56px;
+      }
     }
   </style>
 </head>
@@ -545,6 +653,7 @@
 
       <div class="site-nav-links">
         <a href="#sites">Mes sites</a>
+        <a href="#updates">Actualités</a>
         <a href="#contact">Avis</a>
       </div>
 
@@ -634,6 +743,24 @@
         </article>
 
       </div>
+    </section>
+
+    <!-- JOURNAL DES MISES À JOUR -->
+    <section class="updates-section" id="updates" aria-labelledby="updates-heading">
+      <h2 class="section-heading" id="updates-heading">
+        Journal des mises à jour
+        <span id="updates-count">0 publication</span>
+      </h2>
+
+      <p class="updates-intro">
+        Retrouve ici les nouveautés, améliorations et corrections apportées à mes projets.
+      </p>
+
+      <div class="updates-list" id="updates-list" aria-live="polite"></div>
+
+      <p class="updates-empty" id="updates-empty">
+        Aucune mise à jour publiée pour le moment.
+      </p>
     </section>
 
     <!-- ACCÈS À LA MESSAGERIE PRIVÉE -->
@@ -735,6 +862,7 @@
     let donneesPubliques = {
       categories: [],
       jeux: [],
+      misesAJour: [],
       statutsProjets: {}
     };
 
@@ -804,11 +932,15 @@
         donneesPubliques = {
           categories: donnees.categories || [],
           jeux: donnees.jeux || [],
+          misesAJour: Array.isArray(donnees.misesAJour)
+            ? donnees.misesAJour
+            : [],
           statutsProjets: donnees.statutsProjets || {}
         };
 
         afficherCategories(donnees.categories);
         appliquerStatuts();
+        afficherMisesAJour(donneesPubliques.misesAJour);
 
         if (typeof callbackApresChargement === "function") {
           callbackApresChargement(true);
@@ -830,6 +962,92 @@
         "&_=" + Date.now();
 
       document.head.appendChild(script);
+    }
+
+    // AFFICHER LE JOURNAL DES MISES À JOUR
+    function afficherMisesAJour(misesAJour) {
+      const conteneur = document.querySelector("#updates-list");
+      const messageVide = document.querySelector("#updates-empty");
+      const compteur = document.querySelector("#updates-count");
+
+      if (!conteneur || !messageVide || !compteur) return;
+
+      conteneur.replaceChildren();
+
+      const publications = Array.isArray(misesAJour)
+        ? [...misesAJour]
+        : [];
+
+      publications.sort((a, b) => {
+        return String(b.date || "").localeCompare(String(a.date || ""));
+      });
+
+      publications.forEach((publication) => {
+        if (!publication || !publication.titre || !publication.description) {
+          return;
+        }
+
+        const carte = document.createElement("article");
+        carte.className = "update-card";
+
+        const haut = document.createElement("div");
+        haut.className = "update-top";
+
+        const date = document.createElement("time");
+        date.className = "update-date";
+
+        const dateTexte = String(publication.date || "");
+        date.dateTime = /^\d{4}-\d{2}-\d{2}$/.test(dateTexte)
+          ? dateTexte
+          : "";
+
+        if (/^\d{4}-\d{2}-\d{2}$/.test(dateTexte)) {
+          const morceaux = dateTexte.split("-");
+          date.textContent = morceaux[2] + "/" + morceaux[1] + "/" + morceaux[0];
+        } else {
+          date.textContent = dateTexte || "Date non renseignée";
+        }
+
+        const type = document.createElement("span");
+        type.className = "update-type";
+
+        const typesAutorises = [
+          "Nouveauté",
+          "Amélioration",
+          "Correction",
+          "Information"
+        ];
+
+        const typeTexte = typesAutorises.includes(publication.type)
+          ? publication.type
+          : "Information";
+
+        type.textContent = typeTexte;
+        type.dataset.type = typeTexte;
+
+        haut.appendChild(date);
+        haut.appendChild(type);
+
+        const titre = document.createElement("h3");
+        titre.textContent = publication.titre;
+
+        const description = document.createElement("p");
+        description.className = "update-description";
+        description.textContent = publication.description;
+
+        carte.appendChild(haut);
+        carte.appendChild(titre);
+        carte.appendChild(description);
+
+        conteneur.appendChild(carte);
+      });
+
+      const nombre = conteneur.children.length;
+
+      compteur.textContent =
+        nombre + (nombre > 1 ? " publications" : " publication");
+
+      messageVide.hidden = nombre > 0;
     }
 
     // AJOUT DES CATÉGORIES CRÉÉES DANS LE PANNEAU ADMIN
