@@ -1,4 +1,4 @@
-
+<CodeBlock language="html" editable>
 <!doctype html>
 <html lang="fr">
 <head>
@@ -8,21 +8,21 @@
   <title>bebouse42 · mes sites</title>
   <link rel="stylesheet" href="theme.css">
 
-  <style>
+<style>
     .home-main {
       width: min(100% - 48px, 1160px);
       margin: 0 auto;
     }
 
-    .home-hero {
+.home-hero {
       padding: clamp(56px, 9vw, 112px) 0 50px;
     }
 
-    .home-hero .eyebrow {
+.home-hero .eyebrow {
       margin: 0 0 12px;
     }
 
-    .home-hero h1 {
+.home-hero h1 {
       margin: 0;
       font-size: clamp(3.4rem, 10vw, 6.7rem);
       font-weight: 900;
@@ -30,14 +30,14 @@
       line-height: 0.98;
     }
 
-    .home-hero p:last-child {
+.home-hero p:last-child {
       max-width: 620px;
       margin: 20px 0 0;
       color: #d3cce3;
       font-size: clamp(1.05rem, 2.4vw, 1.3rem);
     }
 
-    .section-heading {
+.section-heading {
       display: flex;
       align-items: baseline;
       gap: 12px;
@@ -46,20 +46,20 @@
       letter-spacing: -0.03em;
     }
 
-    .section-heading span {
+.section-heading span {
       color: var(--faint);
       font-size: 0.9rem;
       font-weight: 700;
     }
 
-    .categories {
+.categories {
       display: grid;
       grid-template-columns: repeat(2, minmax(0, 1fr));
       gap: 20px;
       padding-bottom: 88px;
     }
 
-    .featured {
+.featured {
       display: flex;
       min-height: 270px;
       flex-direction: column;
@@ -73,23 +73,23 @@
       position: relative;
     }
 
-    .featured:hover {
+.featured:hover {
       transform: translateY(-4px);
       border-color: var(--line-strong);
       box-shadow: 0 28px 65px -28px rgb(180 154 255 / 55%);
     }
 
-    .featured .eyebrow {
+.featured .eyebrow {
       margin: 0 0 12px;
     }
 
-    .featured h2 {
+.featured h2 {
       margin: 0;
       font-size: clamp(1.7rem, 4vw, 2.15rem);
       letter-spacing: -0.035em;
     }
 
-    .description {
+.description {
       flex: 1;
       margin: 12px 0 24px;
       color: var(--muted);
@@ -97,13 +97,13 @@
       line-height: 1.65;
     }
 
-    .button-group {
+.button-group {
       display: flex;
       flex-wrap: wrap;
       gap: 10px;
     }
 
-    .category-link {
+.category-link {
       min-height: 40px;
       padding: 0 12px;
       font-size: 0.82rem;
@@ -111,18 +111,18 @@
 
     /* STATUTS DES PROJETS */
 
-    .project-tools {
+.project-tools {
       display: none;
       width: 100%;
       justify-content: flex-end;
       margin: 0 0 14px;
     }
 
-    body.mode-admin .project-tools {
+body.mode-admin .project-tools {
       display: flex;
     }
 
-    .project-status-select {
+.project-status-select {
       max-width: 100%;
       min-height: 36px;
       padding: 6px 10px;
@@ -134,7 +134,7 @@
       font-size: 0.82rem;
     }
 
-    .project-status-row {
+.project-status-row {
       display: flex;
       justify-content: flex-end;
       align-items: center;
@@ -142,7 +142,7 @@
       margin-top: 18px;
     }
 
-    .project-status {
+.project-status {
       display: inline-flex;
       align-items: center;
       gap: 7px;
@@ -155,7 +155,7 @@
       font-weight: 750;
     }
 
-    .project-status::before {
+.project-status::before {
       content: "";
       width: 7px;
       height: 7px;
@@ -163,31 +163,31 @@
       background: currentColor;
     }
 
-    .project-status[data-status="Disponible"] {
+.project-status[data-status="Disponible"] {
       color: #86efac;
       border-color: rgb(34 197 94 / 30%);
       background: rgb(34 197 94 / 9%);
     }
 
-    .project-status[data-status="En développement"] {
+.project-status[data-status="En développement"] {
       color: #fcd34d;
       border-color: rgb(234 179 8 / 30%);
       background: rgb(234 179 8 / 9%);
     }
 
-    .project-status[data-status="Bientôt disponible"] {
+.project-status[data-status="Bientôt disponible"] {
       color: #c4b5fd;
       border-color: rgb(167 139 250 / 30%);
       background: rgb(167 139 250 / 9%);
     }
 
-    .project-status[data-status="Indisponible"] {
+.project-status[data-status="Indisponible"] {
       color: #fca5a5;
       border-color: rgb(239 68 68 / 30%);
       background: rgb(239 68 68 / 9%);
     }
 
-    .project-status-message {
+.project-status-message {
       width: 100%;
       margin: 10px 0 0;
       color: var(--muted);
@@ -195,39 +195,39 @@
       line-height: 1.5;
     }
 
-    .project-status-message:empty {
+.project-status-message:empty {
       display: none;
     }
 
-    .featured.project-disabled .button-group a {
+.featured.project-disabled .button-group a {
       opacity: 0.48;
       cursor: not-allowed;
       pointer-events: none;
     }
 
-    .featured.project-disabled {
+.featured.project-disabled {
       border-color: rgb(239 68 68 / 22%);
     }
 
     /* JOURNAL DES MISES À JOUR */
 
-    .updates-section {
+.updates-section {
       padding: 0 0 88px;
       scroll-margin-top: 88px;
     }
 
-    .updates-intro {
+.updates-intro {
       margin: -8px 0 24px;
       color: var(--muted);
       line-height: 1.6;
     }
 
-    .updates-list {
+.updates-list {
       display: grid;
       gap: 16px;
     }
 
-    .update-card {
+.update-card {
       padding: clamp(20px, 3vw, 28px);
       border: 1px solid var(--line);
       border-radius: 18px;
@@ -235,7 +235,7 @@
       box-shadow: 0 18px 50px rgb(0 0 0 / 18%);
     }
 
-    .update-top {
+.update-top {
       display: flex;
       flex-wrap: wrap;
       align-items: center;
@@ -244,13 +244,13 @@
       margin-bottom: 12px;
     }
 
-    .update-date {
+.update-date {
       color: var(--faint);
       font-size: 0.84rem;
       font-weight: 650;
     }
 
-    .update-type {
+.update-type {
       display: inline-flex;
       align-items: center;
       padding: 6px 10px;
@@ -262,37 +262,37 @@
       font-weight: 750;
     }
 
-    .update-type[data-type="Nouveauté"] {
+.update-type[data-type="Nouveauté"] {
       color: #c4b5fd;
       border-color: rgb(167 139 250 / 30%);
       background: rgb(167 139 250 / 9%);
     }
 
-    .update-type[data-type="Amélioration"] {
+.update-type[data-type="Amélioration"] {
       color: #86efac;
       border-color: rgb(34 197 94 / 30%);
       background: rgb(34 197 94 / 9%);
     }
 
-    .update-type[data-type="Correction"] {
+.update-type[data-type="Correction"] {
       color: #fcd34d;
       border-color: rgb(234 179 8 / 30%);
       background: rgb(234 179 8 / 9%);
     }
 
-    .update-type[data-type="Information"] {
+.update-type[data-type="Information"] {
       color: #93c5fd;
       border-color: rgb(59 130 246 / 30%);
       background: rgb(59 130 246 / 9%);
     }
 
-    .update-card h3 {
+.update-card h3 {
       margin: 0 0 10px;
       font-size: clamp(1.15rem, 3vw, 1.4rem);
       letter-spacing: -0.025em;
     }
 
-    .update-description {
+.update-description {
       margin: 0;
       color: var(--muted);
       line-height: 1.7;
@@ -300,7 +300,7 @@
       overflow-wrap: anywhere;
     }
 
-    .updates-empty {
+.updates-empty {
       padding: 24px;
       border: 1px dashed var(--line-strong);
       border-radius: 16px;
@@ -309,16 +309,88 @@
       line-height: 1.6;
     }
 
-    .updates-empty[hidden] {
+.updates-empty[hidden] {
       display: none;
     }
 
-    .contact-section {
+    /* HISTORIQUE DES DISPONIBILITÉS */
+
+.history-section {
+      padding: 0 0 88px;
+      scroll-margin-top: 88px;
+    }
+
+.history-intro {
+      margin: -8px 0 24px;
+      color: var(--muted);
+      line-height: 1.6;
+    }
+
+.history-list {
+      display: grid;
+      gap: 14px;
+    }
+
+.history-item {
+      padding: 20px 24px;
+      border: 1px solid var(--line);
+      border-radius: 16px;
+      background: linear-gradient(145deg, rgb(25 19 38 / 95%), var(--surface));
+      box-shadow: 0 16px 42px rgb(0 0 0 / 16%);
+    }
+
+.history-change {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 8px;
+      margin-bottom: 10px;
+      font-weight: 750;
+      line-height: 1.6;
+    }
+
+.history-old {
+      color: #fca5a5;
+    }
+
+.history-new {
+      color: #86efac;
+    }
+
+.history-arrow {
+      color: var(--faint);
+    }
+
+.history-project {
+      margin: 0 0 8px;
+      font-size: 1.05rem;
+      font-weight: 800;
+    }
+
+.history-date {
+      color: var(--faint);
+      font-size: 0.82rem;
+    }
+
+.history-empty {
+      padding: 24px;
+      border: 1px dashed var(--line-strong);
+      border-radius: 16px;
+      color: var(--muted);
+      text-align: center;
+      line-height: 1.6;
+    }
+
+.history-empty[hidden] {
+      display: none;
+    }
+
+.contact-section {
       scroll-margin-top: 88px;
       padding: 0 0 72px;
     }
 
-    .contact-card {
+.contact-card {
       padding: clamp(24px, 4vw, 36px);
       border: 1px solid var(--line);
       border-radius: 22px;
@@ -326,40 +398,40 @@
       box-shadow: 0 24px 70px rgb(0 0 0 / 24%);
     }
 
-    .contact-card h2 {
+.contact-card h2 {
       margin: 6px 0 10px;
       font-size: clamp(1.8rem, 4vw, 2.5rem);
       letter-spacing: -0.04em;
     }
 
-    .contact-intro {
+.contact-intro {
       margin: 0 0 26px;
       color: var(--muted);
       line-height: 1.6;
     }
 
-    .feedback-form {
+.feedback-form {
       display: grid;
       grid-template-columns: repeat(2, minmax(0, 1fr));
       gap: 18px;
     }
 
-    .feedback-field {
+.feedback-field {
       display: flex;
       flex-direction: column;
       gap: 8px;
     }
 
-    .feedback-field.full {
+.feedback-field.full {
       grid-column: 1 / -1;
     }
 
-    .feedback-field label {
+.feedback-field label {
       font-weight: 700;
       font-size: 0.94rem;
     }
 
-    .feedback-field input,
+.feedback-field input,
     .feedback-field select,
     .feedback-field textarea {
       width: 100%;
@@ -374,24 +446,24 @@
       outline: none;
     }
 
-    .feedback-field textarea {
+.feedback-field textarea {
       min-height: 145px;
       resize: vertical;
     }
 
-    .feedback-field input:focus,
+.feedback-field input:focus,
     .feedback-field select:focus,
     .feedback-field textarea:focus {
       border-color: #b49aff;
       box-shadow: 0 0 0 3px rgb(180 154 255 / 15%);
     }
 
-    .feedback-field input::placeholder,
+.feedback-field input::placeholder,
     .feedback-field textarea::placeholder {
       color: var(--faint);
     }
 
-    .feedback-submit {
+.feedback-submit {
       min-height: 48px;
       padding: 0 22px;
       border: 0;
@@ -404,17 +476,17 @@
       transition: transform 180ms ease, opacity 180ms ease;
     }
 
-    .feedback-submit:hover {
+.feedback-submit:hover {
       transform: translateY(-2px);
     }
 
-    .feedback-submit:disabled {
+.feedback-submit:disabled {
       opacity: 0.6;
       cursor: wait;
       transform: none;
     }
 
-    .feedback-status {
+.feedback-status {
       grid-column: 1 / -1;
       margin: 0;
       padding: 12px 14px;
@@ -422,26 +494,26 @@
       line-height: 1.5;
     }
 
-    .feedback-status.success {
+.feedback-status.success {
       color: #bbf7d0;
       background: rgb(34 197 94 / 12%);
       border: 1px solid rgb(34 197 94 / 30%);
     }
 
-    .feedback-status.error {
+.feedback-status.error {
       color: #fecaca;
       background: rgb(239 68 68 / 12%);
       border: 1px solid rgb(239 68 68 / 30%);
     }
 
-    .feedback-note {
+.feedback-note {
       margin: 16px 0 0;
       color: var(--faint);
       font-size: 0.85rem;
       line-height: 1.5;
     }
 
-    .feedback-honey {
+.feedback-honey {
       position: absolute;
       left: -10000px;
       width: 1px;
@@ -449,7 +521,7 @@
       overflow: hidden;
     }
 
-    .admin-dialog {
+.admin-dialog {
       width: min(calc(100% - 32px), 420px);
       padding: 28px;
       border: 1px solid var(--line-strong);
@@ -459,28 +531,28 @@
       box-shadow: 0 24px 70px rgb(0 0 0 / 55%);
     }
 
-    .admin-dialog::backdrop {
+.admin-dialog::backdrop {
       background: rgb(4 2 8 / 78%);
       backdrop-filter: blur(8px);
     }
 
-    .admin-dialog h2 {
+.admin-dialog h2 {
       margin: 0 0 10px;
       letter-spacing: -0.03em;
     }
 
-    .admin-dialog p {
+.admin-dialog p {
       color: var(--muted);
       line-height: 1.5;
     }
 
-    .admin-dialog label {
+.admin-dialog label {
       display: block;
       margin: 20px 0 8px;
       font-weight: 700;
     }
 
-    .admin-dialog input {
+.admin-dialog input {
       box-sizing: border-box;
       width: 100%;
       min-height: 46px;
@@ -491,19 +563,19 @@
       color: var(--text);
     }
 
-    .admin-error {
+.admin-error {
       margin: 10px 0 0;
       color: #fda4af !important;
     }
 
-    .admin-actions {
+.admin-actions {
       display: flex;
       justify-content: flex-end;
       gap: 10px;
       margin-top: 24px;
     }
 
-    .admin-actions button {
+.admin-actions button {
       min-height: 42px;
       padding: 0 14px;
       border: 1px solid transparent;
@@ -514,7 +586,7 @@
       cursor: pointer;
     }
 
-    .admin-actions .admin-cancel {
+.admin-actions .admin-cancel {
       border-color: var(--line-strong);
       background: transparent;
       color: var(--text);
@@ -522,7 +594,7 @@
 
     /* ÉCRAN DE CHARGEMENT */
 
-    #loading-screen {
+#loading-screen {
       position: fixed;
       inset: 0;
       z-index: 99999;
@@ -534,11 +606,11 @@
       backdrop-filter: blur(12px);
     }
 
-    #loading-screen[hidden] {
+#loading-screen[hidden] {
       display: none;
     }
 
-    .loading-card {
+.loading-card {
       width: min(100%, 340px);
       padding: 32px 24px;
       border: 1px solid var(--line-strong);
@@ -549,7 +621,7 @@
       box-shadow: 0 24px 80px rgb(0 0 0 / 55%);
     }
 
-    .loading-spinner {
+.loading-spinner {
       width: 42px;
       height: 42px;
       margin: 0 auto 20px;
@@ -559,24 +631,24 @@
       animation: loading-spin 0.8s linear infinite;
     }
 
-    @keyframes loading-spin {
+@keyframes loading-spin {
       to {
         transform: rotate(360deg);
       }
     }
 
-    .loading-card h2 {
+.loading-card h2 {
       margin: 0 0 10px;
       font-size: 1.3rem;
     }
 
-    .loading-card p {
+.loading-card p {
       margin: 0;
       color: var(--muted);
       line-height: 1.5;
     }
 
-    #loading-retry {
+#loading-retry {
       display: none;
       margin-top: 20px;
       min-height: 42px;
@@ -590,39 +662,44 @@
       cursor: pointer;
     }
 
-    #loading-screen.loading-error .loading-spinner {
+#loading-screen.loading-error .loading-spinner {
       display: none;
     }
 
-    #loading-screen.loading-error #loading-retry {
+#loading-screen.loading-error #loading-retry {
       display: inline-block;
     }
 
-    @media (max-width: 700px) {
+@media (max-width: 700px) {
       .home-main {
         width: min(100% - 32px, 1160px);
       }
 
-      .categories {
+.categories {
         grid-template-columns: 1fr;
         gap: 14px;
         padding-bottom: 56px;
       }
 
-      .featured {
+.featured {
         min-height: 240px;
       }
 
-      .feedback-form {
+.feedback-form {
         grid-template-columns: 1fr;
       }
 
-      .feedback-field.full {
+.feedback-field.full {
         grid-column: auto;
       }
 
-      .updates-section {
+.updates-section,
+      .history-section {
         padding-bottom: 56px;
+      }
+
+.history-item {
+        padding: 18px;
       }
     }
   </style>
@@ -630,7 +707,7 @@
 
 <body>
 
-  <!-- ÉCRAN DE CHARGEMENT -->
+<!-- ÉCRAN DE CHARGEMENT -->
   <div id="loading-screen" role="status" aria-live="polite">
     <div class="loading-card">
       <div class="loading-spinner" aria-hidden="true"></div>
@@ -644,126 +721,148 @@
     </div>
   </div>
 
-  <nav class="site-nav" aria-label="Navigation principale">
+<nav class="site-nav" aria-label="Navigation principale">
     <div class="site-nav-inner">
       <a class="site-brand" href="/" aria-label="bebouse42, accueil">
         <span class="site-brand-mark" aria-hidden="true">B</span>
         <span>bebouse42</span>
       </a>
 
-      <div class="site-nav-links">
+<div class="site-nav-links">
         <a href="#sites">Mes sites</a>
         <a href="#updates">Actualités</a>
+        <a href="#history">Disponibilités</a>
         <a href="#contact">Avis</a>
       </div>
 
-      <div class="site-actions">
+<div class="site-actions">
         <button class="button button-quiet category-link" id="category-link" type="button" hidden>
           Ajouter une catégorie
         </button>
 
-        <button class="button button-quiet category-link" id="questions-link" type="button" hidden>
+<button class="button button-quiet category-link" id="questions-link" type="button" hidden>
           Gérer les questions
         </button>
 
-        <button class="button button-primary admin-toggle" id="admin-toggle" type="button" aria-pressed="false">
+<button class="button button-primary admin-toggle" id="admin-toggle" type="button" aria-pressed="false">
           Passer en mode admin
         </button>
       </div>
     </div>
   </nav>
 
-  <main class="home-main">
+<main class="home-main">
     <header class="home-hero">
       <p class="eyebrow">Bienvenue sur mon espace</p>
       <h1 class="gradient-text">Mes sites<br>et projets.</h1>
       <p>Jeux, idées et outils créés pour explorer, jouer et apprendre. Choisis un univers pour commencer.</p>
     </header>
 
-    <section id="sites" aria-labelledby="sites-heading">
+<section id="sites" aria-labelledby="sites-heading">
       <h2 class="section-heading" id="sites-heading">
         À découvrir <span id="projects-count">03 projets</span>
       </h2>
 
       <div class="categories" id="categories-list">
 
-        <article class="featured" data-projet-id="site-jeux" aria-labelledby="featured-title">
-          <div class="project-tools"></div>
-          <p class="eyebrow">🎮 Jeux</p>
-          <h2 id="featured-title">Jeux en vedette</h2>
-          <p class="description">
-            Retrouve une sélection de jeux à découvrir et à ajouter au fil du temps.
-          </p>
-          <div class="button-group">
-            <a class="button button-primary" href="https://bebouse42.github.io/jeux-vedette/">
-              Explorer les jeux <span aria-hidden="true">→</span>
-            </a>
-          </div>
-          <div class="project-status-row">
-            <span class="project-status" data-status="Disponible">Disponible</span>
-          </div>
-          <p class="project-status-message" aria-live="polite"></p>
-        </article>
+<article class="featured" data-projet-id="site-jeux" aria-labelledby="featured-title">
+  <div class="project-tools"></div>
+  <p class="eyebrow">🎮 Jeux</p>
+  <h2 id="featured-title">Jeux en vedette</h2>
+  <p class="description">
+    Retrouve une sélection de jeux à découvrir et à ajouter au fil du temps.
+  </p>
+  <div class="button-group">
+    <a class="button button-primary" href="https://bebouse42.github.io/jeux-vedette/">
+      Explorer les jeux <span aria-hidden="true">→</span>
+    </a>
+  </div>
+  <div class="project-status-row">
+    <span class="project-status" data-status="Disponible">Disponible</span>
+  </div>
+  <p class="project-status-message" aria-live="polite"></p>
+</article>
 
-        <article class="featured" data-projet-id="site-ih" aria-labelledby="ai-category-title">
-          <div class="project-tools"></div>
-          <p class="eyebrow">🤖 Assistant</p>
-          <h2 id="ai-category-title">IH (Intéligence Humaine)</h2>
-          <p class="description">
-            Une page pour poser tes questions et échanger simplement.
-          </p>
-          <div class="button-group">
-            <a class="button button-primary" href="https://bebouse42.github.io/ai-humaine/?v=20261212">
-              Découvrir IH (Intéligence Humaine) <span aria-hidden="true">→</span>
-            </a>
-          </div>
-          <div class="project-status-row">
-            <span class="project-status" data-status="Disponible">Disponible</span>
-          </div>
-          <p class="project-status-message" aria-live="polite"></p>
-        </article>
 
-        <article class="featured" data-projet-id="site-3d" aria-labelledby="modelisateur-title">
-          <div class="project-tools"></div>
-          <p class="eyebrow">🌍 Création 3D</p>
-          <h2 id="modelisateur-title">Modélisateur 3D</h2>
-          <p class="description">
-            Crée tes propres objets, construis des mondes en 3D
-            et transforme tes créations en jeux vidéo.
-          </p>
-          <div class="button-group">
-            <a class="button button-primary" href="https://bebouse42.github.io/modelisateur-3d/">
-              Créer en 3D <span aria-hidden="true">→</span>
-            </a>
-          </div>
-          <div class="project-status-row">
-            <span class="project-status" data-status="Disponible">Disponible</span>
-          </div>
-          <p class="project-status-message" aria-live="polite"></p>
-        </article>
+<article class="featured" data-projet-id="site-ih" aria-labelledby="ai-category-title">
+  <div class="project-tools"></div>
+  <p class="eyebrow">🤖 Assistant</p>
+  <h2 id="ai-category-title">IH (Intéligence Humaine)</h2>
+  <p class="description">
+    Une page pour poser tes questions et échanger simplement.
+  </p>
+  <div class="button-group">
+    <a class="button button-primary" href="https://bebouse42.github.io/ai-humaine/?v=20261212">
+      Découvrir IH (Intéligence Humaine) <span aria-hidden="true">→</span>
+    </a>
+  </div>
+  <div class="project-status-row">
+    <span class="project-status" data-status="Disponible">Disponible</span>
+  </div>
+  <p class="project-status-message" aria-live="polite"></p>
+</article>
 
-      </div>
+
+<article class="featured" data-projet-id="site-3d" aria-labelledby="modelisateur-title">
+  <div class="project-tools"></div>
+  <p class="eyebrow">🌍 Création 3D</p>
+  <h2 id="modelisateur-title">Modélisateur 3D</h2>
+  <p class="description">
+    Crée tes propres objets, construis des mondes en 3D
+    et transforme tes créations en jeux vidéo.
+  </p>
+  <div class="button-group">
+    <a class="button button-primary" href="https://bebouse42.github.io/modelisateur-3d/">
+      Créer en 3D <span aria-hidden="true">→</span>
+    </a>
+  </div>
+  <div class="project-status-row">
+    <span class="project-status" data-status="Disponible">Disponible</span>
+  </div>
+  <p class="project-status-message" aria-live="polite"></p>
+</article>
+
+
+</div>
     </section>
 
-    <!-- JOURNAL DES MISES À JOUR -->
+<!-- JOURNAL DES MISES À JOUR -->
     <section class="updates-section" id="updates" aria-labelledby="updates-heading">
       <h2 class="section-heading" id="updates-heading">
         Journal des mises à jour
         <span id="updates-count">0 publication</span>
       </h2>
 
-      <p class="updates-intro">
+<p class="updates-intro">
         Retrouve ici les nouveautés, améliorations et corrections apportées à mes projets.
       </p>
 
       <div class="updates-list" id="updates-list" aria-live="polite"></div>
 
-      <p class="updates-empty" id="updates-empty">
+<p class="updates-empty" id="updates-empty">
         Aucune mise à jour publiée pour le moment.
       </p>
     </section>
 
-    <!-- ACCÈS À LA MESSAGERIE PRIVÉE -->
+<!-- HISTORIQUE DES DISPONIBILITÉS -->
+    <section class="history-section" id="history" aria-labelledby="history-heading">
+      <h2 class="section-heading" id="history-heading">
+        Historique des disponibilités
+        <span id="history-count">0 changement</span>
+      </h2>
+
+<p class="history-intro">
+        Consulte les changements de statut de mes projets.
+      </p>
+
+      <div class="history-list" id="history-list" aria-live="polite"></div>
+
+<p class="history-empty" id="history-empty">
+        Aucun changement de disponibilité enregistré pour le moment.
+      </p>
+    </section>
+
+<!-- ACCÈS À LA MESSAGERIE PRIVÉE -->
     <section class="contact-section" id="contact" aria-labelledby="contact-heading">
       <div class="contact-card">
         <p class="eyebrow">💬 Discussion privée</p>
@@ -774,18 +873,19 @@
           la conversation et lire mes réponses avec les mêmes identifiants.
         </p>
 
-        <div class="button-group">
-          <a
-            class="button button-primary"
-            href="https://script.google.com/macros/s/AKfycbzoNQlguKdOChi9iiL_cz5v8gLlN5eUrFDeAd9sKlhYL8U9X9sVD4c0WZ1N-i3WQs6X/exec"
-            target="_blank"
-            rel="noopener noreferrer"
-          >
-            Ouvrir la messagerie privée <span aria-hidden="true">→</span>
-          </a>
-        </div>
+<div class="button-group">
+  <a
+    class="button button-primary"
+    href="https://script.google.com/macros/s/AKfycbzoNQlguKdOChi9iiL_cz5v8gLlN5eUrFDeAd9sKlhYL8U9X9sVD4c0WZ1N-i3WQs6X/exec"
+    target="_blank"
+    rel="noopener noreferrer"
+  >
+    Ouvrir la messagerie privée <span aria-hidden="true">→</span>
+  </a>
+</div>
 
-        <p class="feedback-note">
+
+<p class="feedback-note">
           Garde ton pseudo et ton code : ils te permettront de retrouver ta conversation.
           Ne partage pas ton code avec d'autres personnes.
         </p>
@@ -793,64 +893,64 @@
     </section>
   </main>
 
-  <!-- CONNEXION AU MODE ADMIN -->
+<!-- CONNEXION AU MODE ADMIN -->
   <dialog class="admin-dialog" id="admin-dialog" aria-labelledby="admin-title">
     <form id="admin-form">
       <h2 id="admin-title">Mode administrateur</h2>
       <p>Saisis le mot de passe pour continuer.</p>
 
-      <label for="admin-password">Mot de passe</label>
+<label for="admin-password">Mot de passe</label>
       <input id="admin-password" type="password" autocomplete="current-password" required autofocus>
 
-      <p class="admin-error" id="admin-error" role="alert" hidden>
+<p class="admin-error" id="admin-error" role="alert" hidden>
         Mot de passe incorrect.
       </p>
 
-      <div class="admin-actions">
+<div class="admin-actions">
         <button class="admin-cancel" id="admin-cancel" type="button">Annuler</button>
         <button type="submit">Continuer</button>
       </div>
     </form>
   </dialog>
 
-  <!-- CONFIRMATION DU MOT DE PASSE POUR MODIFIER UN STATUT -->
+<!-- CONFIRMATION DU MOT DE PASSE POUR MODIFIER UN STATUT -->
   <dialog class="admin-dialog" id="status-dialog" aria-labelledby="status-dialog-title">
     <form id="status-form">
       <h2 id="status-dialog-title">Modifier le statut</h2>
       <p id="status-dialog-description">Confirme ton mot de passe administrateur pour enregistrer ce changement.</p>
 
-      <label for="status-password">Mot de passe administrateur</label>
+<label for="status-password">Mot de passe administrateur</label>
       <input id="status-password" type="password" autocomplete="current-password" required>
 
       <p class="admin-error" id="status-error" role="alert" hidden></p>
 
-      <div class="admin-actions">
+<div class="admin-actions">
         <button class="admin-cancel" id="status-cancel" type="button">Annuler</button>
         <button id="status-confirm" type="submit">Enregistrer</button>
       </div>
     </form>
   </dialog>
 
-  <script>
+<script>
     function allerAuContact() {
       if (window.location.hash !== "#contact") return;
 
-      document.querySelector("#contact").scrollIntoView({
+document.querySelector("#contact").scrollIntoView({
         behavior: "smooth",
         block: "start"
       });
     }
 
-    window.addEventListener("pageshow", allerAuContact);
+window.addEventListener("pageshow", allerAuContact);
     window.addEventListener("hashchange", allerAuContact);
 
-    // CONFIGURATION DU PANNEAU D'ADMINISTRATION
-    const URL_ADMIN =
-      "https://script.google.com/macros/s/AKfycbyNyMqqkpn7tGWexDR09uQK-zW08vsM3k7DhnxxDL8R4c4OZ4PV6vxQcIdVm0LvvX_s/exec";
+// CONFIGURATION DU PANNEAU D'ADMINISTRATION
+const URL_ADMIN =
+"https://script.google.com/macros/s/AKfycbyNyMqqkpn7tGWexDR09uQK-zW08vsM3k7DhnxxDL8R4c4OZ4PV6vxQcIdVm0LvvX_s/exec";
 
     const URL_ADMIN_CATEGORIES = URL_ADMIN + "?admin=1";
 
-    const STATUTS_AUTORISES = [
+const STATUTS_AUTORISES = [
       "Disponible",
       "En développement",
       "Bientôt disponible",
@@ -859,40 +959,41 @@
 
     const STATUTS_PAR_DEFAUT = "Disponible";
 
-    let donneesPubliques = {
+let donneesPubliques = {
       categories: [],
       jeux: [],
       misesAJour: [],
-      statutsProjets: {}
+      statutsProjets: {},
+      historiqueStatuts: []
     };
 
     let modificationStatutEnCours = null;
 
-    // ÉCRAN DE CHARGEMENT
+// ÉCRAN DE CHARGEMENT
     const ecranChargement = document.querySelector("#loading-screen");
     const titreChargement = document.querySelector("#loading-title");
     const messageChargement = document.querySelector("#loading-message");
     const boutonReessayer = document.querySelector("#loading-retry");
 
-    function terminerChargementInitial() {
+function terminerChargementInitial() {
       ecranChargement.hidden = true;
     }
 
-    function afficherErreurChargement() {
+function afficherErreurChargement() {
       ecranChargement.classList.add("loading-error");
       titreChargement.textContent = "Chargement impossible";
       messageChargement.textContent =
         "Les informations du site n'ont pas pu être récupérées. Réessaie dans quelques instants.";
     }
 
-    function relancerChargementInitial() {
+function relancerChargementInitial() {
       ecranChargement.hidden = false;
       ecranChargement.classList.remove("loading-error");
       titreChargement.textContent = "Chargement en cours…";
       messageChargement.textContent =
         "Préparation du site, merci de patienter.";
 
-      chargerCategories((succes) => {
+chargerCategories((succes) => {
         if (succes) {
           terminerChargementInitial();
         } else {
@@ -903,25 +1004,25 @@
 
     boutonReessayer.addEventListener("click", relancerChargementInitial);
 
-    // CHARGEMENT DES DONNÉES DEPUIS GOOGLE SHEETS
+// CHARGEMENT DES DONNÉES DEPUIS GOOGLE SHEETS
     function chargerCategories(callbackApresChargement) {
       const callbackName =
         "recevoirCategories_" + Date.now() + "_" +
         Math.random().toString(36).slice(2);
 
-      const script = document.createElement("script");
+const script = document.createElement("script");
       let termine = false;
 
-      function nettoyer() {
+function nettoyer() {
         termine = true;
         delete window[callbackName];
         script.remove();
       }
 
-      window[callbackName] = function(donnees) {
+window[callbackName] = function(donnees) {
         nettoyer();
 
-        if (!donnees || !Array.isArray(donnees.categories)) {
+if (!donnees || !Array.isArray(donnees.categories)) {
           console.warn("Les données reçues de Google Sheets sont invalides.");
           if (typeof callbackApresChargement === "function") {
             callbackApresChargement(false);
@@ -929,42 +1030,46 @@
           return;
         }
 
-        donneesPubliques = {
+donneesPubliques = {
           categories: donnees.categories || [],
           jeux: donnees.jeux || [],
           misesAJour: Array.isArray(donnees.misesAJour)
             ? donnees.misesAJour
             : [],
-          statutsProjets: donnees.statutsProjets || {}
+          statutsProjets: donnees.statutsProjets || {},
+          historiqueStatuts: Array.isArray(donnees.historiqueStatuts)
+            ? donnees.historiqueStatuts
+            : []
         };
 
-        afficherCategories(donnees.categories);
+afficherCategories(donnees.categories);
         appliquerStatuts();
         afficherMisesAJour(donneesPubliques.misesAJour);
+        afficherHistoriqueStatuts(donneesPubliques.historiqueStatuts);
 
-        if (typeof callbackApresChargement === "function") {
+if (typeof callbackApresChargement === "function") {
           callbackApresChargement(true);
         }
       };
 
-      script.onerror = function() {
+script.onerror = function() {
         if (!termine) nettoyer();
         console.warn("Impossible de charger les données Google Sheets.");
 
-        if (typeof callbackApresChargement === "function") {
+if (typeof callbackApresChargement === "function") {
           callbackApresChargement(false);
         }
       };
 
-      script.src =
+script.src =
         URL_ADMIN +
         "?callback=" + encodeURIComponent(callbackName) +
         "&_=" + Date.now();
 
-      document.head.appendChild(script);
+document.head.appendChild(script);
     }
 
-    // AFFICHER LE JOURNAL DES MISES À JOUR
+// AFFICHER LE JOURNAL DES MISES À JOUR
     function afficherMisesAJour(misesAJour) {
       const conteneur = document.querySelector("#updates-list");
       const messageVide = document.querySelector("#updates-empty");
@@ -974,95 +1079,176 @@
 
       conteneur.replaceChildren();
 
-      const publications = Array.isArray(misesAJour)
+const publications = Array.isArray(misesAJour)
         ? [...misesAJour]
         : [];
 
-      publications.sort((a, b) => {
+publications.sort((a, b) => {
         return String(b.date || "").localeCompare(String(a.date || ""));
       });
 
-      publications.forEach((publication) => {
+publications.forEach((publication) => {
         if (!publication || !publication.titre || !publication.description) {
           return;
         }
 
-        const carte = document.createElement("article");
+const carte = document.createElement("article");
         carte.className = "update-card";
 
-        const haut = document.createElement("div");
+const haut = document.createElement("div");
         haut.className = "update-top";
 
-        const date = document.createElement("time");
+const date = document.createElement("time");
         date.className = "update-date";
 
-        const dateTexte = String(publication.date || "");
+const dateTexte = String(publication.date || "");
         date.dateTime = /^\d{4}-\d{2}-\d{2}$/.test(dateTexte)
           ? dateTexte
           : "";
 
-        if (/^\d{4}-\d{2}-\d{2}$/.test(dateTexte)) {
+if (/^\d{4}-\d{2}-\d{2}$/.test(dateTexte)) {
           const morceaux = dateTexte.split("-");
           date.textContent = morceaux[2] + "/" + morceaux[1] + "/" + morceaux[0];
         } else {
           date.textContent = dateTexte || "Date non renseignée";
         }
 
-        const type = document.createElement("span");
+const type = document.createElement("span");
         type.className = "update-type";
 
-        const typesAutorises = [
+const typesAutorises = [
           "Nouveauté",
           "Amélioration",
           "Correction",
           "Information"
         ];
 
-        const typeTexte = typesAutorises.includes(publication.type)
+const typeTexte = typesAutorises.includes(publication.type)
           ? publication.type
           : "Information";
 
-        type.textContent = typeTexte;
+type.textContent = typeTexte;
         type.dataset.type = typeTexte;
 
-        haut.appendChild(date);
+haut.appendChild(date);
         haut.appendChild(type);
 
-        const titre = document.createElement("h3");
+const titre = document.createElement("h3");
         titre.textContent = publication.titre;
 
-        const description = document.createElement("p");
+const description = document.createElement("p");
         description.className = "update-description";
         description.textContent = publication.description;
 
-        carte.appendChild(haut);
+carte.appendChild(haut);
         carte.appendChild(titre);
         carte.appendChild(description);
 
-        conteneur.appendChild(carte);
+conteneur.appendChild(carte);
       });
 
       const nombre = conteneur.children.length;
 
-      compteur.textContent =
+compteur.textContent =
         nombre + (nombre > 1 ? " publications" : " publication");
 
-      messageVide.hidden = nombre > 0;
+messageVide.hidden = nombre > 0;
     }
 
-    // AJOUT DES CATÉGORIES CRÉÉES DANS LE PANNEAU ADMIN
+// AFFICHER L'HISTORIQUE DES DISPONIBILITÉS
+    function afficherHistoriqueStatuts(historique) {
+      const conteneur = document.querySelector("#history-list");
+      const messageVide = document.querySelector("#history-empty");
+      const compteur = document.querySelector("#history-count");
+
+      if (!conteneur || !messageVide || !compteur) return;
+
+      conteneur.replaceChildren();
+
+const changements = Array.isArray(historique)
+        ? [...historique]
+        : [];
+
+changements.sort((a, b) => {
+        return String(b.date || "").localeCompare(String(a.date || ""));
+      });
+
+changements.forEach((changement) => {
+        if (!changement) return;
+
+const carte = document.createElement("article");
+        carte.className = "history-item";
+
+const nomProjet = document.createElement("h3");
+        nomProjet.className = "history-project";
+        nomProjet.textContent = changement.nom || "Projet sans nom";
+
+const ligneChangement = document.createElement("div");
+        ligneChangement.className = "history-change";
+
+const ancienStatut = document.createElement("span");
+        ancienStatut.className = "history-old";
+        ancienStatut.textContent =
+          changement.ancienStatut || "Statut inconnu";
+
+const fleche = document.createElement("span");
+        fleche.className = "history-arrow";
+        fleche.textContent = "→";
+        fleche.setAttribute("aria-label", "vers");
+
+const nouveauStatut = document.createElement("span");
+        nouveauStatut.className = "history-new";
+        nouveauStatut.textContent =
+          changement.nouveauStatut || "Statut inconnu";
+
+ligneChangement.appendChild(ancienStatut);
+        ligneChangement.appendChild(fleche);
+        ligneChangement.appendChild(nouveauStatut);
+
+const date = document.createElement("time");
+        date.className = "history-date";
+
+const dateTexte = String(changement.date || "");
+        const dateObjet = new Date(dateTexte);
+
+if (dateTexte && !Number.isNaN(dateObjet.getTime())) {
+          date.dateTime = dateObjet.toISOString();
+          date.textContent = new Intl.DateTimeFormat("fr-FR", {
+            dateStyle: "long",
+            timeStyle: "short"
+          }).format(dateObjet);
+        } else {
+          date.textContent = dateTexte || "Date non renseignée";
+        }
+
+carte.appendChild(nomProjet);
+        carte.appendChild(ligneChangement);
+        carte.appendChild(date);
+
+conteneur.appendChild(carte);
+      });
+
+      const nombre = conteneur.children.length;
+
+compteur.textContent =
+        nombre + (nombre > 1 ? " changements" : " changement");
+
+messageVide.hidden = nombre > 0;
+    }
+
+// AJOUT DES CATÉGORIES CRÉÉES DANS LE PANNEAU ADMIN
     function afficherCategories(categories) {
       const conteneur = document.querySelector("#categories-list");
       const compteur = document.querySelector("#projects-count");
 
       if (!conteneur || !Array.isArray(categories)) return;
 
-      const nomsExistants = new Set(
+const nomsExistants = new Set(
         Array.from(conteneur.querySelectorAll(".featured h2"))
           .map(titre => titre.textContent.trim().toLocaleLowerCase("fr"))
       );
 
-      categories.forEach((categorie) => {
+categories.forEach((categorie) => {
         if (
           !categorie ||
           typeof categorie.nom !== "string"
@@ -1070,20 +1256,20 @@
           return;
         }
 
-        const nom = categorie.nom.trim();
+const nom = categorie.nom.trim();
         const nomNormalise = nom.toLocaleLowerCase("fr");
 
-        if (!nom || nomsExistants.has(nomNormalise)) {
+if (!nom || nomsExistants.has(nomNormalise)) {
           return;
         }
 
         let urlValide = "";
 
-        if (typeof categorie.url === "string" && categorie.url.trim()) {
+if (typeof categorie.url === "string" && categorie.url.trim()) {
           try {
             const url = new URL(categorie.url);
 
-            if (url.protocol === "https:" || url.protocol === "http:") {
+if (url.protocol === "https:" || url.protocol === "http:") {
               urlValide = url.href;
             }
           } catch (erreur) {
@@ -1091,36 +1277,36 @@
           }
         }
 
-        const article = document.createElement("article");
+const article = document.createElement("article");
         article.className = "featured";
 
-        if (categorie.id) {
+if (categorie.id) {
           article.dataset.projetId = String(categorie.id);
         }
 
-        const outils = document.createElement("div");
+const outils = document.createElement("div");
         outils.className = "project-tools";
 
-        const eyebrow = document.createElement("p");
+const eyebrow = document.createElement("p");
         eyebrow.className = "eyebrow";
         eyebrow.textContent = categorie.emoji || "✨";
 
-        const titre = document.createElement("h2");
+const titre = document.createElement("h2");
         titre.textContent = nom;
 
-        const description = document.createElement("p");
+const description = document.createElement("p");
         description.className = "description";
         description.textContent =
           categorie.description || "Découvre ce projet.";
 
-        const groupe = document.createElement("div");
+const groupe = document.createElement("div");
         groupe.className = "button-group";
 
-        const lien = document.createElement("a");
+const lien = document.createElement("a");
         lien.className = "button button-primary";
         lien.textContent = "Découvrir ";
 
-        if (urlValide) {
+if (urlValide) {
           lien.href = urlValide;
         } else {
           lien.href = "#";
@@ -1128,28 +1314,28 @@
           lien.dataset.urlManquante = "true";
         }
 
-        const fleche = document.createElement("span");
+const fleche = document.createElement("span");
         fleche.setAttribute("aria-hidden", "true");
         fleche.textContent = "→";
 
-        lien.appendChild(fleche);
+lien.appendChild(fleche);
         groupe.appendChild(lien);
 
-        const ligneStatut = document.createElement("div");
+const ligneStatut = document.createElement("div");
         ligneStatut.className = "project-status-row";
 
-        const badgeStatut = document.createElement("span");
+const badgeStatut = document.createElement("span");
         badgeStatut.className = "project-status";
         badgeStatut.dataset.status = STATUTS_PAR_DEFAUT;
         badgeStatut.textContent = STATUTS_PAR_DEFAUT;
 
         ligneStatut.appendChild(badgeStatut);
 
-        const messageStatut = document.createElement("p");
+const messageStatut = document.createElement("p");
         messageStatut.className = "project-status-message";
         messageStatut.setAttribute("aria-live", "polite");
 
-        article.appendChild(outils);
+article.appendChild(outils);
         article.appendChild(eyebrow);
         article.appendChild(titre);
         article.appendChild(description);
@@ -1157,61 +1343,61 @@
         article.appendChild(ligneStatut);
         article.appendChild(messageStatut);
 
-        conteneur.appendChild(article);
+conteneur.appendChild(article);
         nomsExistants.add(nomNormalise);
       });
 
       const nombreProjets = conteneur.querySelectorAll(".featured").length;
 
-      compteur.textContent =
+compteur.textContent =
         nombreProjets +
         (nombreProjets > 1 ? " projets" : " projet");
     }
 
-    // RÉCUPÉRER LE STATUT D'UN PROJET
+// RÉCUPÉRER LE STATUT D'UN PROJET
     function obtenirStatut(projetId) {
       if (!projetId) return STATUTS_PAR_DEFAUT;
 
-      const statutFixe = donneesPubliques.statutsProjets &&
+const statutFixe = donneesPubliques.statutsProjets &&
         donneesPubliques.statutsProjets[projetId];
 
-      if (statutFixe) {
+if (statutFixe) {
         return statutFixe;
       }
 
-      const categorie = donneesPubliques.categories.find(
+const categorie = donneesPubliques.categories.find(
         element => String(element.id) === String(projetId)
       );
 
-      if (categorie && STATUTS_AUTORISES.includes(categorie.statut)) {
+if (categorie && STATUTS_AUTORISES.includes(categorie.statut)) {
         return categorie.statut;
       }
 
-      return STATUTS_PAR_DEFAUT;
+return STATUTS_PAR_DEFAUT;
     }
 
-    // APPLIQUER LES STATUTS SUR TOUTES LES CARTES
+// APPLIQUER LES STATUTS SUR TOUTES LES CARTES
     function appliquerStatuts() {
       document.querySelectorAll(".featured").forEach((article) => {
         const projetId = article.dataset.projetId;
         if (!projetId) return;
 
-        const statut = obtenirStatut(projetId);
+const statut = obtenirStatut(projetId);
         const badge = article.querySelector(".project-status");
         const lien = article.querySelector(".button-group a");
         const message = article.querySelector(".project-status-message");
 
-        if (badge) {
+if (badge) {
           badge.textContent = statut;
           badge.dataset.status = statut;
         }
 
-        const urlManquante = lien && lien.dataset.urlManquante === "true";
+const urlManquante = lien && lien.dataset.urlManquante === "true";
         const disponible = statut === "Disponible" && !urlManquante;
 
         article.classList.toggle("project-disabled", !disponible);
 
-        if (lien) {
+if (lien) {
           if (!disponible) {
             lien.setAttribute("aria-disabled", "true");
             lien.dataset.statutBloque = "true";
@@ -1223,7 +1409,7 @@
           }
         }
 
-        if (message) {
+if (message) {
           if (statut === "En développement") {
             message.textContent = "Ce projet est actuellement en développement.";
           } else if (statut === "Bientôt disponible") {
@@ -1237,46 +1423,46 @@
           }
         }
 
-        actualiserSelecteurStatut(article, statut);
+actualiserSelecteurStatut(article, statut);
       });
     }
 
-    // CRÉER LE MENU DE MODIFICATION POUR LE MODE ADMIN
+// CRÉER LE MENU DE MODIFICATION POUR LE MODE ADMIN
     function actualiserSelecteurStatut(article, statut) {
       const outils = article.querySelector(".project-tools");
       const projetId = article.dataset.projetId;
 
       if (!outils || !projetId) return;
 
-      if (document.body.classList.contains("mode-admin")) {
+if (document.body.classList.contains("mode-admin")) {
         let select = outils.querySelector("select");
 
-        if (!select) {
+if (!select) {
           select = document.createElement("select");
           select.className = "project-status-select";
           select.setAttribute("aria-label", "Modifier le statut du projet");
 
-          STATUTS_AUTORISES.forEach((nomStatut) => {
+STATUTS_AUTORISES.forEach((nomStatut) => {
             const option = document.createElement("option");
             option.value = nomStatut;
             option.textContent = nomStatut;
             select.appendChild(option);
           });
 
-          select.addEventListener("change", () => {
+select.addEventListener("change", () => {
             demanderConfirmationStatut(article, select);
           });
 
-          outils.appendChild(select);
+outils.appendChild(select);
         }
 
-        select.value = statut;
+select.value = statut;
       } else {
         outils.innerHTML = "";
       }
     }
 
-    // DEMANDER LE MOT DE PASSE AVANT DE MODIFIER UN STATUT
+// DEMANDER LE MOT DE PASSE AVANT DE MODIFIER UN STATUT
     const dialogueStatut = document.querySelector("#status-dialog");
     const formulaireStatut = document.querySelector("#status-form");
     const champMotDePasseStatut = document.querySelector("#status-password");
@@ -1284,18 +1470,18 @@
     const descriptionDialogueStatut = document.querySelector("#status-dialog-description");
     const boutonConfirmationStatut = document.querySelector("#status-confirm");
 
-    function demanderConfirmationStatut(article, select) {
+function demanderConfirmationStatut(article, select) {
       const ancienStatut = obtenirStatut(article.dataset.projetId);
       const nouveauStatut = select.value;
 
-      if (!STATUTS_AUTORISES.includes(nouveauStatut)) {
+if (!STATUTS_AUTORISES.includes(nouveauStatut)) {
         select.value = ancienStatut;
         return;
       }
 
       if (nouveauStatut === ancienStatut) return;
 
-      modificationStatutEnCours = {
+modificationStatutEnCours = {
         article,
         select,
         id: article.dataset.projetId,
@@ -1303,57 +1489,57 @@
         nouveauStatut
       };
 
-      descriptionDialogueStatut.textContent =
+descriptionDialogueStatut.textContent =
         "Tu souhaites passer ce projet au statut « " +
         nouveauStatut +
         " ». Confirme ton mot de passe administrateur pour enregistrer ce changement.";
 
-      champMotDePasseStatut.value = "";
+champMotDePasseStatut.value = "";
       erreurStatut.hidden = true;
       dialogueStatut.showModal();
       champMotDePasseStatut.focus();
     }
 
-    document.querySelector("#status-cancel").addEventListener("click", () => {
+document.querySelector("#status-cancel").addEventListener("click", () => {
       annulerModificationStatut();
     });
 
-    function annulerModificationStatut() {
+function annulerModificationStatut() {
       if (modificationStatutEnCours) {
         modificationStatutEnCours.select.value =
           modificationStatutEnCours.ancienStatut;
       }
 
-      modificationStatutEnCours = null;
+modificationStatutEnCours = null;
       champMotDePasseStatut.value = "";
       dialogueStatut.close();
     }
 
-    // ENVOYER LA MODIFICATION À GOOGLE APPS SCRIPT EN POST
+// ENVOYER LA MODIFICATION À GOOGLE APPS SCRIPT EN POST
     function envoyerModificationStatut(motDePasse, id, statut) {
       return new Promise((resolve, reject) => {
         const nomIframe = "statut_resultat_" + Date.now();
 
-        const iframe = document.createElement("iframe");
+const iframe = document.createElement("iframe");
         iframe.name = nomIframe;
         iframe.style.display = "none";
         iframe.setAttribute("title", "Enregistrement du statut");
         document.body.appendChild(iframe);
 
-        const formulaire = document.createElement("form");
+const formulaire = document.createElement("form");
         formulaire.method = "POST";
         formulaire.action = URL_ADMIN;
         formulaire.target = nomIframe;
         formulaire.style.display = "none";
 
-        const champs = {
+const champs = {
           action: "changerStatut",
           motDePasse: motDePasse,
           id: id,
           statut: statut
         };
 
-        Object.entries(champs).forEach(([nom, valeur]) => {
+Object.entries(champs).forEach(([nom, valeur]) => {
           const champ = document.createElement("input");
           champ.type = "hidden";
           champ.name = nom;
@@ -1365,7 +1551,7 @@
 
         let termine = false;
 
-        function nettoyer() {
+function nettoyer() {
           if (termine) return;
           termine = true;
           formulaire.remove();
@@ -1374,13 +1560,13 @@
 
         formulaire.submit();
 
-        let tentatives = 0;
+let tentatives = 0;
         const maximumTentatives = 8;
 
-        function verifierEnregistrement() {
+function verifierEnregistrement() {
           tentatives++;
 
-          chargerCategories((succes) => {
+chargerCategories((succes) => {
             if (!succes) {
               if (tentatives < maximumTentatives) {
                 setTimeout(verifierEnregistrement, 1200);
@@ -1393,13 +1579,13 @@
 
             const statutEnregistre = obtenirStatut(id);
 
-            if (statutEnregistre === statut) {
+if (statutEnregistre === statut) {
               nettoyer();
               resolve(true);
               return;
             }
 
-            if (tentatives < maximumTentatives) {
+if (tentatives < maximumTentatives) {
               setTimeout(verifierEnregistrement, 1200);
             } else {
               nettoyer();
@@ -1410,11 +1596,11 @@
           });
         }
 
-        setTimeout(verifierEnregistrement, 1200);
+setTimeout(verifierEnregistrement, 1200);
       });
     }
 
-    formulaireStatut.addEventListener("submit", async (event) => {
+formulaireStatut.addEventListener("submit", async (event) => {
       event.preventDefault();
       erreurStatut.hidden = true;
 
@@ -1422,40 +1608,40 @@
 
       const motDePasse = champMotDePasseStatut.value;
 
-      if (!motDePasse) {
+if (!motDePasse) {
         erreurStatut.textContent = "Saisis ton mot de passe.";
         erreurStatut.hidden = false;
         return;
       }
 
-      boutonConfirmationStatut.disabled = true;
+boutonConfirmationStatut.disabled = true;
       boutonConfirmationStatut.textContent = "Enregistrement…";
 
-      try {
+try {
         await envoyerModificationStatut(
           motDePasse,
           modificationStatutEnCours.id,
           modificationStatutEnCours.nouveauStatut
         );
 
-        champMotDePasseStatut.value = "";
+champMotDePasseStatut.value = "";
         dialogueStatut.close();
         modificationStatutEnCours = null;
 
-      } catch (erreur) {
+} catch (erreur) {
         console.error("Erreur lors de la modification du statut :", erreur);
 
-        erreurStatut.textContent =
+erreurStatut.textContent =
           "L'enregistrement n'a pas pu être confirmé. Vérifie le mot de passe et le code Apps Script.";
 
         erreurStatut.hidden = false;
 
-        if (modificationStatutEnCours) {
+if (modificationStatutEnCours) {
           modificationStatutEnCours.select.value =
             modificationStatutEnCours.ancienStatut;
         }
 
-        modificationStatutEnCours = null;
+modificationStatutEnCours = null;
         chargerCategories();
       } finally {
         boutonConfirmationStatut.disabled = false;
@@ -1463,48 +1649,48 @@
       }
     });
 
-    // EMPÊCHER L'OUVERTURE DES PROJETS NON DISPONIBLES
+// EMPÊCHER L'OUVERTURE DES PROJETS NON DISPONIBLES
     document.querySelector("#categories-list").addEventListener("click", (event) => {
       const lien = event.target.closest("a[data-statut-bloque], a[data-url-manquante]");
 
       if (!lien) return;
 
-      event.preventDefault();
+event.preventDefault();
     });
 
-    // MODE ADMINISTRATEUR
+// MODE ADMINISTRATEUR
     const CLE_MODE_ADMIN = "modeAdminActif";
 
-    const boutonAdmin = document.querySelector("#admin-toggle");
+const boutonAdmin = document.querySelector("#admin-toggle");
     const lienCategorie = document.querySelector("#category-link");
     const lienQuestions = document.querySelector("#questions-link");
 
-    const dialogueAdmin = document.querySelector("#admin-dialog");
+const dialogueAdmin = document.querySelector("#admin-dialog");
     const formulaireAdmin = document.querySelector("#admin-form");
     const champMotDePasse = document.querySelector("#admin-password");
     const erreurMotDePasse = document.querySelector("#admin-error");
 
-    const empreinteMotDePasse =
+const empreinteMotDePasse =
       "e037796fe58257f528d57cffe4f2237d7325d6fd59c73fdd07edadf167bdfc4c";
 
-    function actualiserModeAdmin() {
+function actualiserModeAdmin() {
       const adminActif = localStorage.getItem(CLE_MODE_ADMIN) === "true";
 
       document.body.classList.toggle("mode-admin", adminActif);
 
-      lienCategorie.hidden = !adminActif;
+lienCategorie.hidden = !adminActif;
       lienQuestions.hidden = !adminActif;
 
-      boutonAdmin.textContent = adminActif
+boutonAdmin.textContent = adminActif
         ? "Mode admin activé"
         : "Passer en mode admin";
 
       boutonAdmin.setAttribute("aria-pressed", String(adminActif));
 
-      appliquerStatuts();
+appliquerStatuts();
     }
 
-    // OUVRIR LE PANNEAU GOOGLE SHEETS POUR GÉRER LES CATÉGORIES
+// OUVRIR LE PANNEAU GOOGLE SHEETS POUR GÉRER LES CATÉGORIES
     lienCategorie.addEventListener("click", () => {
       window.open(
         URL_ADMIN_CATEGORIES,
@@ -1513,54 +1699,54 @@
       );
     });
 
-    // CONSERVER LA GESTION DES QUESTIONS
-    lienQuestions.addEventListener("click", () => {
-      window.open(
-        "https://script.google.com/macros/s/AKfycbyosctuXJ8I5pypDo5z2a7MUSJu9hINZBmyG-w2LyG72cF5k8QzBSHkTPKDVj0_psngkg/exec?admin=1",
-        "_blank",
-        "noopener,noreferrer"
-      );
-    });
+// CONSERVER LA GESTION DES QUESTIONS
+lienQuestions.addEventListener("click", () => {
+window.open(
+"https://script.google.com/macros/s/AKfycbyosctuXJ8I5pypDo5z2a7MUSJu9hINZBmyG-w2LyG72cF5k8QzBSHkTPKDVj0_psngkg/exec?admin=1",
+"_blank",
+"noopener,noreferrer"
+);
+});
 
     actualiserModeAdmin();
 
-    window.addEventListener("storage", (event) => {
+window.addEventListener("storage", (event) => {
       if (event.key === CLE_MODE_ADMIN) {
         actualiserModeAdmin();
       }
     });
 
-    boutonAdmin.addEventListener("click", () => {
+boutonAdmin.addEventListener("click", () => {
       if (boutonAdmin.getAttribute("aria-pressed") === "true") {
         localStorage.removeItem(CLE_MODE_ADMIN);
         actualiserModeAdmin();
         return;
       }
 
-      dialogueAdmin.showModal();
+dialogueAdmin.showModal();
       champMotDePasse.focus();
     });
 
-    document.querySelector("#admin-cancel").addEventListener("click", () => {
+document.querySelector("#admin-cancel").addEventListener("click", () => {
       dialogueAdmin.close();
     });
 
-    formulaireAdmin.addEventListener("submit", async (event) => {
+formulaireAdmin.addEventListener("submit", async (event) => {
       event.preventDefault();
       erreurMotDePasse.hidden = true;
 
-      try {
+try {
         const empreinte = await crypto.subtle.digest(
           "SHA-256",
           new TextEncoder().encode(champMotDePasse.value)
         );
 
-        const valeur = Array.from(
+const valeur = Array.from(
           new Uint8Array(empreinte),
           (octet) => octet.toString(16).padStart(2, "0")
         ).join("");
 
-        if (valeur !== empreinteMotDePasse) {
+if (valeur !== empreinteMotDePasse) {
           erreurMotDePasse.hidden = false;
           champMotDePasse.focus();
           return;
@@ -1568,23 +1754,24 @@
 
         localStorage.setItem(CLE_MODE_ADMIN, "true");
 
-        champMotDePasse.value = "";
+champMotDePasse.value = "";
         dialogueAdmin.close();
 
         actualiserModeAdmin();
 
-      } catch (erreur) {
+} catch (erreur) {
         console.error("Échec de la vérification du mot de passe :", erreur);
 
-        erreurMotDePasse.textContent =
+erreurMotDePasse.textContent =
           "Impossible d’activer le mode admin dans ce navigateur.";
 
-        erreurMotDePasse.hidden = false;
+erreurMotDePasse.hidden = false;
       }
     });
 
-    // CHARGEMENT INITIAL
+// CHARGEMENT INITIAL
     relancerChargementInitial();
   </script>
 </body>
 </html>
+</CodeBlock>
