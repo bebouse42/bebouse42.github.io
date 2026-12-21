@@ -416,6 +416,84 @@
       color: var(--text);
     }
 
+    /* ÉCRAN DE CHARGEMENT */
+
+    #loading-screen {
+      position: fixed;
+      inset: 0;
+      z-index: 99999;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 20px;
+      background: rgb(7 5 13 / 96%);
+      backdrop-filter: blur(12px);
+    }
+
+    #loading-screen[hidden] {
+      display: none;
+    }
+
+    .loading-card {
+      width: min(100%, 340px);
+      padding: 32px 24px;
+      border: 1px solid var(--line-strong);
+      border-radius: 22px;
+      background: var(--surface-raised);
+      color: var(--text);
+      text-align: center;
+      box-shadow: 0 24px 80px rgb(0 0 0 / 55%);
+    }
+
+    .loading-spinner {
+      width: 42px;
+      height: 42px;
+      margin: 0 auto 20px;
+      border: 4px solid rgb(180 154 255 / 20%);
+      border-top-color: #b49aff;
+      border-radius: 50%;
+      animation: loading-spin 0.8s linear infinite;
+    }
+
+    @keyframes loading-spin {
+      to {
+        transform: rotate(360deg);
+      }
+    }
+
+    .loading-card h2 {
+      margin: 0 0 10px;
+      font-size: 1.3rem;
+    }
+
+    .loading-card p {
+      margin: 0;
+      color: var(--muted);
+      line-height: 1.5;
+    }
+
+    #loading-retry {
+      display: none;
+      margin-top: 20px;
+      min-height: 42px;
+      padding: 0 18px;
+      border: 0;
+      border-radius: 10px;
+      background: var(--gradient);
+      color: var(--background);
+      font: inherit;
+      font-weight: 800;
+      cursor: pointer;
+    }
+
+    #loading-screen.loading-error .loading-spinner {
+      display: none;
+    }
+
+    #loading-screen.loading-error #loading-retry {
+      display: inline-block;
+    }
+
     @media (max-width: 700px) {
       .home-main {
         width: min(100% - 32px, 1160px);
@@ -443,6 +521,21 @@
 </head>
 
 <body>
+
+  <!-- ÉCRAN DE CHARGEMENT -->
+  <div id="loading-screen" role="status" aria-live="polite">
+    <div class="loading-card">
+      <div class="loading-spinner" aria-hidden="true"></div>
+      <h2 id="loading-title">Chargement en cours…</h2>
+      <p id="loading-message">
+        Préparation du site, merci de patienter.
+      </p>
+      <button id="loading-retry" type="button">
+        Réessayer
+      </button>
+    </div>
+  </div>
+
   <nav class="site-nav" aria-label="Navigation principale">
     <div class="site-nav-inner">
       <a class="site-brand" href="/" aria-label="bebouse42, accueil">
@@ -647,6 +740,41 @@
 
     let modificationStatutEnCours = null;
 
+    // ÉCRAN DE CHARGEMENT
+    const ecranChargement = document.querySelector("#loading-screen");
+    const titreChargement = document.querySelector("#loading-title");
+    const messageChargement = document.querySelector("#loading-message");
+    const boutonReessayer = document.querySelector("#loading-retry");
+
+    function terminerChargementInitial() {
+      ecranChargement.hidden = true;
+    }
+
+    function afficherErreurChargement() {
+      ecranChargement.classList.add("loading-error");
+      titreChargement.textContent = "Chargement impossible";
+      messageChargement.textContent =
+        "Les informations du site n'ont pas pu être récupérées. Réessaie dans quelques instants.";
+    }
+
+    function relancerChargementInitial() {
+      ecranChargement.hidden = false;
+      ecranChargement.classList.remove("loading-error");
+      titreChargement.textContent = "Chargement en cours…";
+      messageChargement.textContent =
+        "Préparation du site, merci de patienter.";
+
+      chargerCategories((succes) => {
+        if (succes) {
+          terminerChargementInitial();
+        } else {
+          afficherErreurChargement();
+        }
+      });
+    }
+
+    boutonReessayer.addEventListener("click", relancerChargementInitial);
+
     // CHARGEMENT DES DONNÉES DEPUIS GOOGLE SHEETS
     function chargerCategories(callbackApresChargement) {
       const callbackName =
@@ -826,7 +954,6 @@
     function obtenirStatut(projetId) {
       if (!projetId) return STATUTS_PAR_DEFAUT;
 
-      // Les trois projets fixes utilisent statutsProjets.
       const statutFixe = donneesPubliques.statutsProjets &&
         donneesPubliques.statutsProjets[projetId];
 
@@ -834,7 +961,6 @@
         return statutFixe;
       }
 
-      // Les catégories personnalisées stockent leur statut dans leur objet.
       const categorie = donneesPubliques.categories.find(
         element => String(element.id) === String(projetId)
       );
@@ -990,7 +1116,7 @@
       return new Promise((resolve, reject) => {
         const nomIframe = "statut_resultat_" + Date.now();
 
-        let iframe = document.createElement("iframe");
+        const iframe = document.createElement("iframe");
         iframe.name = nomIframe;
         iframe.style.display = "none";
         iframe.setAttribute("title", "Enregistrement du statut");
@@ -1028,8 +1154,6 @@
           iframe.remove();
         }
 
-        // L'iframe ne permet pas de lire la réponse Apps Script.
-        // On vérifie donc le résultat en relisant les données publiques.
         formulaire.submit();
 
         let tentatives = 0;
@@ -1114,8 +1238,6 @@
         }
 
         modificationStatutEnCours = null;
-
-        // On recharge les données pour afficher le statut réellement enregistré.
         chargerCategories();
       } finally {
         boutonConfirmationStatut.disabled = false;
@@ -1244,7 +1366,7 @@
     });
 
     // CHARGEMENT INITIAL
-    chargerCategories();
+    relancerChargementInitial();
   </script>
 </body>
 </html>
